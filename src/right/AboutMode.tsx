@@ -54,32 +54,32 @@ export function AboutMode() {
       <MaskLines
         as="h1"
         immediate
-        className="t-heading max-w-xl lowercase text-paper"
+        className="t-heading max-w-xl lowercase text-ink"
         lines={["i'm yves.", "noirgrid is my studio", "of one — for now."]}
       />
-      <p className="t-body mt-8 max-w-md text-paper/70">
+      <p className="t-body mt-8 max-w-md text-ash">
         based in kigali, building for anywhere. i care about the two halves equally: how a
         site looks and moves, and how it's built underneath. real projects, shipped and
         looked after — from live auction platforms to artist portfolios.
       </p>
-      <p className="t-body mt-4 max-w-md text-paper/70">
+      <p className="t-body mt-4 max-w-md text-ash">
         if it's in the work list, i designed it, built it, or both.
       </p>
 
-      <div className="mt-12 grid max-w-2xl grid-cols-1 gap-px bg-paper/15 sm:grid-cols-2">
+      <div className="mt-12 grid max-w-2xl grid-cols-1 gap-px bg-ink/15 sm:grid-cols-2">
         {CAPS.map((c) => (
-          <div key={c.title} className="group bg-ink p-6 text-paper transition-colors duration-300 hover:bg-paper/5">
+          <div key={c.title} className="group bg-paper p-6 text-ink transition-colors duration-300 hover:bg-mist/60">
             {c.icon}
-            <h3 className="t-sub mt-6 lowercase text-paper">{c.title}</h3>
-            <p className="t-body mt-2 text-paper/60">{c.desc}</p>
+            <h3 className="t-sub mt-6 lowercase text-ink">{c.title}</h3>
+            <p className="t-body mt-2 text-ash">{c.desc}</p>
           </div>
         ))}
       </div>
 
-      <div className="t-label mt-12 flex flex-wrap items-center gap-6 text-paper/60">
+      <div className="t-label mt-12 flex flex-wrap items-center gap-6 text-ash">
         {SITE.socials.map((s) =>
           s.href ? (
-            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="text-paper hover:text-lime">
+            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" className="text-ink hover:text-lime">
               {s.label} ↗
             </a>
           ) : (

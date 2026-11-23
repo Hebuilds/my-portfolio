@@ -3,15 +3,9 @@ import { PROJECTS } from "../data/projects";
 import { drawPoster } from "../canvas/poster";
 import { gsap, EASE, reducedMotion } from "../lib/motion";
 import { companionBus } from "../lib/companionBus";
-import { CaseOverlay } from "./CaseOverlay";
+import { CaseOverlay, STATUS_STYLE } from "./CaseOverlay";
 
 const EASE_CSS = "cubic-bezier(0.16, 1, 0.3, 1)";
-
-const STATUS_ON_INK: Record<string, string> = {
-  live: "bg-lime text-ink",
-  case: "border border-paper/40 text-paper",
-  lab: "border border-paper/25 text-paper/60",
-};
 
 /** quynh-style project browser: stacked titles over a full-bleed poster backdrop. */
 export function WorkBrowser() {
@@ -58,8 +52,8 @@ export function WorkBrowser() {
     if (!reducedMotion())
       gsap.fromTo(
         canvas,
-        { opacity: 0.2, scale: 1.08 },
-        { opacity: 0.42, scale: 1.02, duration: 0.9, ease: EASE.out },
+        { opacity: 0.3, scale: 1.08 },
+        { opacity: 0.85, scale: 1.02, duration: 0.9, ease: EASE.out },
       );
     const ro = new ResizeObserver(draw);
     ro.observe(parent);
@@ -110,8 +104,8 @@ export function WorkBrowser() {
       onPointerUp={() => (dragY.current = null)}
       onPointerLeave={() => (dragY.current = null)}
     >
-      <canvas ref={backdropRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0.42 }} aria-hidden="true" />
-      <div className="absolute inset-0 bg-ink/35" aria-hidden="true" />
+      <canvas ref={backdropRef} className="absolute inset-0 h-full w-full" style={{ opacity: 0.85 }} aria-hidden="true" />
+      <div className="absolute inset-0 bg-paper/55" aria-hidden="true" />
 
       {/* stacked titles */}
       <div className="absolute inset-0 flex items-center justify-center">
@@ -127,7 +121,7 @@ export function WorkBrowser() {
               type="button"
               onClick={() => (d === 0 ? setOpen(i) : setFocus(i))}
               data-cursor={d === 0 ? "open" : undefined}
-              className="absolute w-full px-6 text-center lowercase text-paper"
+              className="absolute w-full px-6 text-center lowercase text-ink"
               style={{
                 transform: `translateY(${d * 92}px) scale(${sc})`,
                 opacity: op,
@@ -139,7 +133,7 @@ export function WorkBrowser() {
               }}
             >
               {d === 0 && (
-                <span className="t-label mb-1 block text-paper/60" style={{ letterSpacing: "0.08em" }}>
+                <span className="t-label mb-1 block text-ink/60" style={{ letterSpacing: "0.08em" }}>
                   {proj.role}
                 </span>
               )}
@@ -150,14 +144,14 @@ export function WorkBrowser() {
       </div>
 
       {/* corners */}
-      <div className="t-num pointer-events-none absolute bottom-5 left-5 text-paper/70 md:bottom-6 md:left-8">
+      <div className="t-num pointer-events-none absolute bottom-5 left-5 text-ink/70 md:bottom-6 md:left-8">
         {String(focus + 1).padStart(2, "0")} — {String(PROJECTS.length).padStart(2, "0")}
       </div>
       <div className="pointer-events-none absolute bottom-5 right-5 flex items-center gap-3 md:bottom-6 md:right-8">
-        <span className={`t-label rounded-full px-3 py-1 ${STATUS_ON_INK[p.status]}`}>{p.status}</span>
-        <span className="t-num text-paper/70">{p.year}</span>
+        <span className={`t-label rounded-full px-3 py-1 ${STATUS_STYLE[p.status]}`}>{p.status}</span>
+        <span className="t-num text-ink/70">{p.year}</span>
       </div>
-      <div className="t-label pointer-events-none absolute left-1/2 top-16 -translate-x-1/2 text-paper/40 md:top-20">
+      <div className="t-label pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 text-ink/45 md:top-3">
         scroll · click to open
       </div>
 

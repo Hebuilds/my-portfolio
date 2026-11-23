@@ -13,7 +13,7 @@ export function TopBar({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void
             onClick={() => onMode(m)}
             aria-label={m}
             aria-current={mode === m ? "page" : undefined}
-            className={`t-label group flex items-center gap-1.5 text-paper transition-opacity duration-300 ${
+            className={`t-label group flex items-center gap-1.5 text-ink transition-opacity duration-300 ${
               mode === m ? "opacity-100" : "opacity-50 hover:opacity-80"
             }`}
           >
@@ -29,13 +29,13 @@ export function TopBar({ mode, onMode }: { mode: Mode; onMode: (m: Mode) => void
       {SITE.contactEmail ? (
         <a
           href={`mailto:${SITE.contactEmail}`}
-          className="t-label group text-paper/80 hover:text-paper"
+          className="t-label group text-ink/70 hover:text-ink"
           data-cursor="say hi"
         >
           <LabelRoll>{SITE.contactEmail} ↗</LabelRoll>
         </a>
       ) : (
-        <span className="t-label hidden text-paper/40 sm:block">email — soon</span>
+        <span className="t-label hidden text-ash/60 sm:block">email — soon</span>
       )}
     </div>
   );

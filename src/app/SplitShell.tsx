@@ -36,7 +36,7 @@ export function SplitShell() {
     <div className="flex min-h-svh flex-col md:h-svh md:flex-row md:overflow-hidden">
       <Instrument mode={mode} onRequest={() => goTo("request")} />
       <section
-        className="on-ink relative flex min-h-[70svh] flex-1 flex-col overflow-hidden bg-ink pb-16 md:min-h-0 md:pb-0"
+        className="relative flex min-h-[70svh] flex-1 flex-col overflow-hidden border-ink/12 bg-paper pb-16 md:min-h-0 md:border-l md:pb-0"
         aria-label="stage"
       >
         <TopBar mode={mode} onMode={goTo} />
@@ -45,10 +45,20 @@ export function SplitShell() {
           {mode === "about" && <AboutMode />}
           {mode === "request" && <RequestMode />}
         </div>
+        {mode !== "request" && (
+          <button
+            type="button"
+            onClick={() => goTo("request")}
+            className="cta-float t-sub group absolute bottom-20 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-lime px-7 py-3.5 font-medium lowercase text-ink md:bottom-7"
+            data-cursor="let's go"
+          >
+            want a website? — write to me →
+          </button>
+        )}
       </section>
       {/* mobile dock */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 border-t border-paper/15 bg-ink/90 px-4 py-3 backdrop-blur-sm md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-center gap-2 border-t border-ink/15 bg-paper/90 px-4 py-3 backdrop-blur-sm md:hidden"
         aria-label="modes"
       >
         {MODES.map((m) => (
@@ -57,7 +67,7 @@ export function SplitShell() {
             type="button"
             onClick={() => goTo(m)}
             className={`t-label rounded-full px-4 py-2 transition-colors ${
-              mode === m ? "bg-lime text-ink" : "text-paper/70"
+              mode === m ? "bg-ink text-paper" : "text-ink/60"
             }`}
           >
             {m}

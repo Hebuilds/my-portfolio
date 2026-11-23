@@ -53,7 +53,8 @@ sessionStorage-skipped) reveals the split:
   the stage — work: giant `03/08` + meta; about: vertical verb loop; request:
   the N-mark with eyes, watching the form (glance per field, squint at budget,
   launch + wink on send) · invert color · `request →` chip.
-- **right — the stage (ink)**: `work · about · request` + email. Modes swap in
+- **right — the stage (paper, colored by the posters — never a dark slab)**:
+  `work · about · request` + email. Modes swap in
   place, synced to the URL hash. work = stacked titles over a full-bleed poster
   (wheel/drag/keys cycle; click opens the case overlay *inside the stage*,
   instrument stays visible). about = manifesto + capability cards. request =

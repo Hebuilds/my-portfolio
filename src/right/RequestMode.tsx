@@ -79,10 +79,10 @@ export function RequestMode() {
   if (status === "sent")
     return (
       <div className="absolute inset-0 flex flex-col items-start justify-center px-5 md:px-10">
-        <p className="t-heading lowercase text-paper">
+        <p className="t-heading lowercase text-ink">
           sent<span className="ml-1 inline-block h-2 w-2 rounded-full bg-lime" />
         </p>
-        <p className="t-body mt-4 max-w-sm text-paper/70">
+        <p className="t-body mt-4 max-w-sm text-ash">
           your request is on its way — i'll reply within a day.
           {!SITE.web3formsKey && " (demo mode: not wired to an inbox yet.)"}
         </p>
@@ -92,7 +92,7 @@ export function RequestMode() {
             setStatus("idle");
             companionBus.emit({ type: "focus", field: null });
           }}
-          className="t-label group mt-8 rounded-full border border-paper/40 px-5 py-2.5 text-paper hover:bg-paper hover:text-ink"
+          className="t-label group mt-8 rounded-full border border-ink/40 px-5 py-2.5 text-ink hover:bg-ink hover:text-paper"
         >
           <LabelRoll>send another</LabelRoll>
         </button>
@@ -100,15 +100,15 @@ export function RequestMode() {
     );
 
   return (
-    <div className="absolute inset-0 overflow-y-auto px-5 pb-24 pt-2 text-paper md:px-10 md:pb-10">
-      <p className="t-label text-paper/60">request — tell me what we're making</p>
+    <div className="absolute inset-0 overflow-y-auto px-5 pb-24 pt-2 text-ink md:px-10 md:pb-10">
+      <p className="t-label text-ash">request — tell me what we're making</p>
 
       <form className="mt-6 max-w-xl" onSubmit={onSubmit}>
         <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
         {/* 1 — type cards */}
         <fieldset>
-          <legend className="t-label mb-3 text-paper/80">what kind of website?</legend>
+          <legend className="t-label mb-3 text-ink/80">what kind of website?</legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {TYPES.map((t) => (
               <button
@@ -122,7 +122,7 @@ export function RequestMode() {
                 className={`t-label border px-3 py-3 text-left transition-colors duration-300 ${
                   type === t
                     ? "border-lime bg-lime text-ink"
-                    : "border-paper/25 text-paper/80 hover:border-paper/60"
+                    : "border-ink/30 text-ink/80 hover:border-ink/70"
                 }`}
               >
                 {t}
@@ -134,7 +134,7 @@ export function RequestMode() {
         {/* 2 — core fields */}
         <div className="mt-8 grid grid-cols-1 gap-7 sm:grid-cols-2">
           <div className="field">
-            <label htmlFor="r-name" className="t-label text-paper/80">your name</label>
+            <label htmlFor="r-name" className="t-label text-ink/80">your name</label>
             <input
               id="r-name" name="name" type="text" required autoComplete="name" value={name}
               onFocus={focus("name")} onBlur={focus(null)}
@@ -142,13 +142,13 @@ export function RequestMode() {
             />
           </div>
           <div className="field">
-            <label htmlFor="r-contact" className="t-label flex items-center gap-3 text-paper/80">
+            <label htmlFor="r-contact" className="t-label flex items-center gap-3 text-ink/80">
               <span>reach you on</span>
               {(["whatsapp", "email"] as const).map((k) => (
                 <button
                   key={k} type="button" onClick={() => setContactKind(k)}
                   className={`rounded-full px-2 py-0.5 transition-colors ${
-                    contactKind === k ? "bg-paper/90 text-ink" : "text-paper/50 hover:text-paper"
+                    contactKind === k ? "bg-ink text-paper" : "text-ink/50 hover:text-ink"
                   }`}
                 >
                   {k}
@@ -168,7 +168,7 @@ export function RequestMode() {
 
         {/* 3 — message */}
         <div className="field mt-7">
-          <label htmlFor="r-msg" className="t-label text-paper/80">tell me about it</label>
+          <label htmlFor="r-msg" className="t-label text-ink/80">tell me about it</label>
           <textarea
             id="r-msg" name="message" rows={3} required value={message}
             onFocus={focus("message")} onBlur={focus(null)}
@@ -181,14 +181,14 @@ export function RequestMode() {
           <button
             type="button"
             onClick={() => setShowExtras(true)}
-            className="t-label mt-6 text-paper/60 underline-offset-4 hover:text-paper hover:underline"
+            className="t-label mt-6 text-ash underline-offset-4 hover:text-ink hover:underline"
           >
             + add budget · deadline · references (optional)
           </button>
         ) : (
-          <div className="mt-7 space-y-6 border-l border-paper/20 pl-4">
+          <div className="mt-7 space-y-6 border-l border-ink/20 pl-4">
             <div onFocus={focus("budget")}>
-              <p className="t-label mb-2 text-paper/60">budget — optional</p>
+              <p className="t-label mb-2 text-ash">budget — optional</p>
               <div className="flex flex-wrap gap-2">
                 {BUDGETS.map((b) => (
                   <button
@@ -196,7 +196,7 @@ export function RequestMode() {
                     onClick={() => { setBudget(budget === b ? "" : b); companionBus.emit({ type: "focus", field: "budget" }); }}
                     aria-pressed={budget === b}
                     className={`t-label rounded-full border px-3 py-1.5 transition-colors ${
-                      budget === b ? "border-lime bg-lime text-ink" : "border-paper/25 text-paper/70 hover:border-paper/60"
+                      budget === b ? "border-lime bg-lime text-ink" : "border-ink/30 text-ink/70 hover:border-ink/70"
                     }`}
                   >
                     {b}
@@ -205,7 +205,7 @@ export function RequestMode() {
               </div>
             </div>
             <div>
-              <p className="t-label mb-2 text-paper/60">deadline — optional</p>
+              <p className="t-label mb-2 text-ash">deadline — optional</p>
               <div className="flex flex-wrap gap-2">
                 {DEADLINES.map((d) => (
                   <button
@@ -213,7 +213,7 @@ export function RequestMode() {
                     onClick={() => { setDeadline(deadline === d ? "" : d); companionBus.emit({ type: "focus", field: "deadline" }); }}
                     aria-pressed={deadline === d}
                     className={`t-label rounded-full border px-3 py-1.5 transition-colors ${
-                      deadline === d ? "border-lime bg-lime text-ink" : "border-paper/25 text-paper/70 hover:border-paper/60"
+                      deadline === d ? "border-lime bg-lime text-ink" : "border-ink/30 text-ink/70 hover:border-ink/70"
                     }`}
                   >
                     {d}
@@ -222,7 +222,7 @@ export function RequestMode() {
               </div>
             </div>
             <div className="field">
-              <label htmlFor="r-refs" className="t-label text-paper/60">sites you like — optional</label>
+              <label htmlFor="r-refs" className="t-label text-ash">sites you like — optional</label>
               <input
                 id="r-refs" name="refs" type="text" placeholder="links, separated by commas" value={refs}
                 onFocus={focus("refs")} onBlur={focus(null)}
@@ -247,18 +247,18 @@ export function RequestMode() {
               href={`https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(compose())}`}
               target="_blank"
               rel="noreferrer"
-              className="t-label group rounded-full border border-paper/40 px-6 py-3 text-paper hover:bg-paper hover:text-ink"
+              className="t-label group rounded-full border border-ink/40 px-6 py-3 text-ink hover:bg-ink hover:text-paper"
             >
               <LabelRoll>or open in whatsapp ↗</LabelRoll>
             </a>
           ) : (
-            <span className="t-label rounded-full border border-paper/20 px-6 py-3 text-paper/40">
+            <span className="t-label rounded-full border border-ink/20 px-6 py-3 text-ash/60">
               whatsapp — soon
             </span>
           )}
         </div>
         {status === "error" && (
-          <p className="t-num mt-4 text-paper" role="alert">
+          <p className="t-num mt-4 text-ink" role="alert">
             something broke — try whatsapp instead.
           </p>
         )}
