@@ -138,6 +138,69 @@ html.has-cursor * {
   box-shadow: 0 1px 0 0 var(--color-ink);
 }
 
+/* ---- invert color (the quynh toggle) ---- */
+:root[data-invert] {
+  --color-ink: #f4f5f1;
+  --color-paper: #0b0d12;
+  --color-mist: #23262c;
+  --color-ash: #9aa0a8;
+}
+
+/* no page scroll on desktop: the app is one screen */
+@media (min-width: 768px) {
+  html,
+  body {
+    height: 100svh;
+    overflow: hidden;
+  }
+}
+
+.clock-colon {
+  animation: colonBlink 1s steps(1) infinite;
+}
+@keyframes colonBlink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+/* opacity-only on purpose: a transform animation here would turn the wrapper
+   into the containing block for the case overlay's absolute positioning */
+.stage-enter {
+  animation: fadeIn 0.55s var(--ease-out-expo) both;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+}
+
+.vloop {
+  animation: vloop 13s linear infinite;
+}
+@keyframes vloop {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+/* dark-pane variants for reused pieces */
+.on-ink .cap-design .shape-a {
+  border-color: var(--color-paper);
+}
+.on-ink .cap-motion .orbit-box {
+  border-color: color-mix(in srgb, var(--color-paper) 45%, transparent);
+}
+.on-ink .field input,
+.on-ink .field textarea {
+  border-bottom-color: color-mix(in srgb, var(--color-paper) 30%, transparent);
+}
+.on-ink .field input:focus,
+.on-ink .field textarea:focus {
+  border-bottom-color: var(--color-paper);
+  box-shadow: 0 1px 0 0 var(--color-paper);
+}
+
 @keyframes fadeUp {
   from {
     opacity: 0;

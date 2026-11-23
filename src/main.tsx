@@ -3,13 +3,8 @@ import "./styles/global.css";
 import App from "./App.tsx";
 import { initSmoothScroll, getLenis, ScrollTrigger, gsap } from "./lib/motion";
 
-// smooth scroll first, so every component (loader included) can reach lenis
+// smooth scroll (mobile panes; desktop is one fixed screen)
 initSmoothScroll();
-
-// marquee bands read scroll velocity from here
-getLenis()?.on("scroll", ({ velocity }: { velocity: number }) => {
-  window.__scrollVelocity = velocity * 60;
-});
 
 window.addEventListener("load", () => ScrollTrigger.refresh());
 

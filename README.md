@@ -1,9 +1,11 @@
 # noirgrid — official portfolio
 
-The Noirgrid portfolio: a light, fast, award-style single page built around
-**the Reactive Split** — the desk (everything you can do) on the left, the grid
-(a living canvas of the N-mark that reacts to you) on the right.
-See [DESIGN.md](DESIGN.md) for the full design system and reference analysis.
+The Noirgrid portfolio v2, "**The Instrument & The Stage**" (quynh.moe-inspired):
+one fixed screen, no page scroll. Left = the instrument (rotating N-clock,
+a companion that reacts to everything you do, invert-color toggle). Right = the
+stage with three modes — `#work` (stacked project browser), `#about`, and
+`#request` (a one-screen intake where the N-mark grows eyes and watches you
+type). See [DESIGN.md](DESIGN.md) for the design system and reference analysis.
 
 ## Run it
 
@@ -37,11 +39,14 @@ drop files in `public/work/`).
 
 ## Where things live
 
-- `src/sections/` — Loader, Hero (the split), FlipReveal (the book moment),
-  Work, Bands (marquee + pixel trail), Capabilities, About, Contact, Footer
-- `src/canvas/ReactiveGrid.ts` — the reactive dot-grid; `src/lib/gridBus.ts`
-  is how the desk talks to it
-- `src/motion/` — MaskLines, FitText, LabelRoll, Cursor, ScrollRail, Marquee,
-  PixelTrail
+- `src/app/SplitShell.tsx` — the two panes, mode state, hash sync, mobile dock
+- `src/left/` — Instrument, NClock (the rotating dial), Companion (the
+  mode-reactive layer + the request-mode character), InvertToggle
+- `src/right/` — TopBar, WorkBrowser (stacked titles over poster backdrops),
+  AboutMode, RequestMode (the intake), CaseOverlay
+- `src/lib/companionBus.ts` — how the stage talks to the instrument
+- `src/sections/Loader.tsx` — the N-mark assembly loader
+- `src/motion/` — MaskLines, FitText, LabelRoll, Cursor, Marquee, PixelTrail
+- `src/canvas/` — poster generator + the (currently parked) ReactiveGrid
 - `src/styles/global.css` — tokens (ink `#0B0D12`, lime `#A6D800`, paper
-  `#F4F5F1`), type scale, icon animations
+  `#F4F5F1`), invert-color swap, type scale, icon animations

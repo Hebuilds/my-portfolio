@@ -42,19 +42,29 @@ The split is functional, not decorative. On <900px it stacks (grid becomes a ban
 - Animate only transform / opacity / clip-path. Canvases pause when offscreen.
 - `prefers-reduced-motion`: no Lenis, no pins, no canvases, final states instantly.
 
-## 5. Page flow
+## 5. Page flow (v2 — "The Instrument & The Stage", after quynh.moe)
 
-loader (N-mark assembles, counter, ≤2s, sessionStorage-skipped)
-→ hero split (desk | grid, ripple on hover)
-→ the flip (pinned: hero tilts back in perspective, halves part like doors → dark "work" layer)
-→ work list (numbered, status tags, cursor preview with pixel-dissolve, case overlay)
-→ marquee bands (lowercase verbs, scroll-velocity speed, pixel trail on pointer)
-→ capabilities (4 line-icon cards, icons do their verb on hover)
-→ about (short bio + lime line-bloom SVG)
-→ contact split (real form → Web3Forms + WhatsApp; grid celebrates submit)
-→ footer (giant fitted wordmark, socials, Kigali time, top).
+One fixed screen, no page scroll. loader (N-mark assembles, counter, ≤2s,
+sessionStorage-skipped) reveals the split:
 
-Persistent: custom scroll rail (lime thumb + % readout), custom cursor (ink dot, lime chip labels: view/drag/open), header (n-mark + 3 lowercase links).
+- **left — the instrument (paper)**: brand row · the N-clock (60-mark radial
+  dial rotating forever, local time center, lime tick on the current minute;
+  project changes kick its speed) · the **companion** layer that changes with
+  the stage — work: giant `03/08` + meta; about: vertical verb loop; request:
+  the N-mark with eyes, watching the form (glance per field, squint at budget,
+  launch + wink on send) · invert color · `request →` chip.
+- **right — the stage (ink)**: `work · about · request` + email. Modes swap in
+  place, synced to the URL hash. work = stacked titles over a full-bleed poster
+  (wheel/drag/keys cycle; click opens the case overlay *inside the stage*,
+  instrument stays visible). about = manifesto + capability cards. request =
+  one-screen intake: website-type cards, name, whatsapp/email contact, message,
+  optional budget/deadline/references, send via Web3Forms or wa.me compose.
+- **mobile**: compact brand band on top, stage below, bottom dock (work ·
+  about · request), invert in the band.
+
+Persistent: custom cursor (ink dot, lime chip labels), the companion always
+mirrors the stage. v1's long-scroll build (flip reveal, marquee bands, footer
+wordmark) lives in git history — pieces of it return for the 3D-world portal.
 
 ## 6. Performance budget
 
