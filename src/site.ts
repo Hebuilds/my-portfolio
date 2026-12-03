@@ -6,6 +6,10 @@
 export const site = {
   name: 'Noirgrid',
   city: 'Kigali, Rwanda',
+  /** where this site lives (also in the structured data at the top of index.html) */
+  url: 'https://noirgrid.vercel.app',
+  /** the short line in the middle of the header, e.g. 'Booking January' */
+  status: 'Open for new projects',
 
   /** WhatsApp number in international format, digits only (no "+", no spaces). */
   whatsapp: '250789901219',
@@ -20,6 +24,18 @@ export const site = {
    * delivered to your inbox.
    */
   web3formsKey: '',
+
+  /**
+   * The Google Business Profile ('noirgrid', Software company). `profile` opens it on Google Maps;
+   * `review` opens Google's "write a review" box for it. Leave either '' to hide its links.
+   */
+  google: {
+    profile: 'https://maps.google.com/?cid=2724946916028495806',
+    // Google's own review link for this profile's Place ID (visitors sign in to Google, then the review box opens)
+    review: 'https://search.google.com/local/writereview?placeid=ChIJ5RPnT5WHUUMRvresYcj00CU',
+    category: 'Software company',
+    hours: 'Open 24 hours',
+  },
 
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/noirgrid.rw/' },

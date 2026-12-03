@@ -9,7 +9,8 @@ import type { Project } from '../site';
 
 export const POSTER = { w: 1240, h: 800 };
 const INK = '#0B0D12';
-const FONT = '"General Sans", ui-sans-serif, system-ui, sans-serif';
+const FONT = '"Space Grotesk", ui-sans-serif, system-ui, sans-serif';
+const MONO = '"Space Mono", ui-monospace, monospace';
 
 function ticks(ctx: CanvasRenderingContext2D, w: number, h: number, step: number, color: string) {
   ctx.strokeStyle = color;
@@ -91,7 +92,7 @@ export function drawPoster(canvas: HTMLCanvasElement, p: Project, index: number)
 
   ctx.fillStyle = ink;
   ctx.textBaseline = 'alphabetic';
-  ctx.font = `500 34px ${FONT}`;
+  ctx.font = `400 30px ${MONO}`;
   ctx.fillText(String(index + 1).padStart(2, '0'), 62, 100);
   ctx.globalAlpha = 0.62;
   ctx.fillText('PREVIEW SOON', 140, 100);

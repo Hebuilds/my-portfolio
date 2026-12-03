@@ -1,4 +1,4 @@
-/* Base — reset, type roles, shared components (pills, ticks, roll, header, menu) */
+/* Base — reset, type roles, the grid, shared components (buttons, header, menu) */
 
 *,
 *::before,
@@ -28,8 +28,8 @@ body {
   font-family: var(--font);
   font-weight: 400;
   font-size: var(--text-body);
-  line-height: 1.4;
-  letter-spacing: -0.02em;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -107,16 +107,53 @@ canvas {
   opacity: 1;
 }
 
-/* Picture frames. CSS draws a still version at once; when 3D is up, the canvas
-   takes over the same rectangle (and reads the corner radius from here). */
-[data-gl] {
-  border-radius: var(--r-img);
+/* ---------- The grid ---------- */
+/* Used by JS to read the grid in pixels: width = gutter, height = column gap */
+.gridprobe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--gutter);
+  height: var(--gap);
+  visibility: hidden;
+  pointer-events: none;
 }
-[data-gl='tile'] {
-  border-radius: var(--r-tile);
+/* The column lines. With 3D on, the canvas draws them (under the pictures, moved by the water);
+   without it, this layer does. */
+.pagegrid {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  padding: 0 var(--gutter);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  column-gap: var(--gap);
+  pointer-events: none;
+}
+.pagegrid i {
+  border-left: 1px solid var(--line);
+  opacity: 0.5;
+}
+.pagegrid i:last-child {
+  border-right: 1px solid var(--line);
+}
+.gl-on .pagegrid {
+  display: none;
+}
+.grid12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+}
+
+/* Picture frames. CSS draws a still version at once; when 3D is up, the canvas
+   takes over the same rectangle (and reads the corner cut from --cut here). */
+[data-gl] {
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
 }
 [data-gl].is-gl {
   background: transparent !important;
+  clip-path: none;
 }
 [data-gl].is-gl > canvas,
 [data-gl].is-gl > img {
@@ -126,28 +163,44 @@ canvas {
 /* ---------- Type roles ---------- */
 .display {
   font-size: var(--display);
-  line-height: 0.9;
-  letter-spacing: -0.03em;
-  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.045em;
+  font-weight: 500;
 }
 .display--md {
   font-size: var(--display-md);
-  line-height: 0.92;
+  line-height: 0.94;
 }
 .lead {
-  font-size: clamp(18px, 1.55vw, 22px);
-  line-height: 1.3;
-  max-width: 30em;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.36;
+  max-width: 31em;
 }
-.note {
+.note,
+.kicker {
+  font-family: var(--mono);
   font-size: var(--text-caption);
   line-height: 1.5;
-  font-weight: 500;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0;
-  max-width: 26em;
+  letter-spacing: 0.02em;
+  max-width: 28em;
 }
-/* text waits for its line reveal only when scripts are running */
+/* section labels read as grid coordinates: 03 — SELECTED WORK */
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  margin-bottom: clamp(16px, 2vw, 26px);
+}
+.kicker b {
+  font-weight: 400;
+  color: var(--ink);
+}
+.kicker span {
+  color: var(--ash);
+}
 .js [data-reveal] {
   visibility: hidden;
 }
@@ -157,133 +210,170 @@ canvas {
   margin-bottom: -0.18em;
 }
 
-/* ---------- Ticks ---------- */
-.ticks {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 16px;
-  line-height: 1;
+/* ---------- Ruler (replaces a plain tick row) ---------- */
+.ruler {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gap);
+  padding-top: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ash);
   user-select: none;
 }
-.ticks i {
-  font-style: normal;
-  width: 16px;
-  text-align: center;
+.ruler::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-top: 1px solid var(--line);
 }
-.ticks__label {
-  font-size: var(--text-caption);
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0;
+.ruler i {
+  position: relative;
+  font-style: normal;
+  padding-left: 6px;
+}
+.ruler i::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: -10px;
+  height: 7px;
+  border-left: 1px solid var(--ink);
+}
+.ruler .ruler__label {
+  grid-column: span 4;
+  color: var(--ink);
+}
+.ruler .ruler__end {
+  grid-column: -3 / -1;
+  text-align: right;
+  padding-left: 0;
+}
+.ruler .ruler__end::before {
+  left: auto;
+  right: 0;
 }
 
-/* ---------- Pills ---------- */
+/* ---------- Buttons ----------
+   Square, one corner cut, mono label. On hover a fill sweeps through at 45°, the angle of the N-mark. */
 .pill {
+  --bg: var(--mist);
+  --fg: var(--ink);
+  --sweep: var(--ink);
+  --sweep-fg: var(--paper);
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 12px;
   min-height: 46px;
-  padding: 14px 24px;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-body-sm);
+  padding: 14px 22px;
+  background: var(--bg);
+  color: var(--fg);
+  clip-path: polygon(0 0, calc(100% - var(--cut-sm)) 0, 100% var(--cut-sm), 100% 100%, 0 100%);
+  font-family: var(--mono);
+  font-size: 13px;
   line-height: 1;
-  font-weight: 500;
+  font-weight: 400;
   text-transform: uppercase;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
   white-space: nowrap;
+  overflow: hidden;
+  transition: color 0.35s var(--ease-out);
+}
+.pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px;
+  background: var(--sweep);
+  /* a slab with a 45° leading edge, parked off to the left */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 40px) 100%, 0 100%);
+  transform: translateX(calc(-100% - 2px));
+  transition: transform 0.55s var(--ease-io);
+}
+@media (hover: hover) {
+  .pill:hover {
+    color: var(--sweep-fg);
+  }
+  .pill:hover::before {
+    transform: translateX(0) scaleX(1.08);
+  }
 }
 .pill--xl {
   min-height: 58px;
-  padding: 20px 32px;
-  font-size: 15px;
+  padding: 20px 30px;
+  font-size: 14px;
 }
 .pill--lime {
-  background: var(--lime);
-  color: var(--on-lime);
+  --bg: var(--lime);
+  --fg: var(--on-lime);
+  --sweep: var(--on-lime);
+  --sweep-fg: var(--lime);
 }
 .pill--ink {
-  background: var(--ink);
-  color: var(--paper);
-}
-.pill--ink .pill__dot {
-  background: var(--lime);
+  --bg: var(--ink);
+  --fg: var(--paper);
+  --sweep: var(--lime);
+  --sweep-fg: var(--on-lime);
 }
 .pill--haze {
-  background: var(--mist);
-  color: var(--ink);
+  --bg: var(--mist);
 }
 .pill--paper {
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--shadow);
+  --bg: var(--card);
 }
 .pill--line {
+  --bg: transparent;
   box-shadow: inset 0 0 0 1.5px var(--ink);
-  color: var(--ink);
 }
+/* the dot is a small N-mark triangle */
 .pill__dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
+  width: 8px;
+  height: 8px;
   background: currentColor;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
   transition: transform 0.5s var(--ease-out);
 }
 .pill:hover .pill__dot {
-  transform: scale(1.9);
-}
-.pill__dots {
-  display: inline-flex;
-  gap: 3px;
-}
-.pill__dots b {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  transition: transform 0.5s var(--ease-out);
-}
-.pill:hover .pill__dots b:first-child {
-  transform: translateX(-2px);
-}
-.pill:hover .pill__dots b:last-child {
-  transform: translateX(2px);
+  transform: rotate(90deg);
 }
 
-/* ---------- Letter roll ---------- */
-.roll {
-  display: inline-flex;
-  overflow: hidden;
-  line-height: 1.15;
-  height: 1.15em;
-  vertical-align: top;
-}
-.roll__c {
+/* Text links: an underline draws in from the left and ends in a small tick */
+.ulink {
   position: relative;
   display: inline-block;
-  white-space: pre;
-  transition: transform 0.55s var(--ease-io);
-  transition-delay: calc(var(--i) * 13ms);
+  padding-bottom: 3px;
 }
-.roll__c::after {
-  content: attr(data-ch);
+.ulink::after {
+  content: '';
   position: absolute;
   left: 0;
-  top: 100%;
+  bottom: 0;
+  width: 100%;
+  height: 4px;
+  border-bottom: 1.5px solid currentColor;
+  border-right: 1.5px solid currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.5s var(--ease-io);
 }
 @media (hover: hover) {
-  a:hover .roll__c,
-  button:hover .roll__c,
-  .roll:hover .roll__c {
-    transform: translateY(-100%);
+  .ulink:hover::after,
+  a:hover > .ulink::after {
+    transform: scaleX(1);
   }
 }
 
 /* ---------- Header ---------- */
 .header {
-  --pad-y: clamp(14px, 2.4vw, 34px);
+  --pad-y: clamp(14px, 2.2vw, 30px);
 }
 /* the logo rides on a chip of paper, so page text can pass underneath it cleanly */
 .header__logo {
@@ -292,9 +382,9 @@ canvas {
   top: var(--pad-y);
   left: calc(var(--gutter) - 10px);
   height: 46px;
-  padding: 0 16px 0 10px;
-  border-radius: var(--radius-pill);
+  padding: 0 14px 0 10px;
   background: var(--paper);
+  clip-path: polygon(0 0, calc(100% - var(--cut-sm)) 0, 100% var(--cut-sm), 100% 100%, 0 100%);
   display: flex;
   align-items: center;
 }
@@ -304,10 +394,6 @@ canvas {
   height: 33px;
   object-fit: cover;
   object-position: left center;
-}
-/* a paper edge keeps the lime pill readable when lime passes behind it */
-.header__cta {
-  box-shadow: 0 0 0 2px var(--paper);
 }
 .logo {
   height: 34px;
@@ -320,27 +406,61 @@ canvas {
 [data-theme='invert'] .logo--dark {
   display: block;
 }
-.header__actions {
+/* a live line in the middle of the header: where and when, and whether there is room for you */
+.header__status {
   position: fixed;
   z-index: 50;
+  top: calc(var(--pad-y) + 13px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: var(--paper);
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.header__status i {
+  width: 7px;
+  height: 7px;
+  background: var(--lime);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.header__status span + span::before {
+  content: '·';
+  margin-right: 10px;
+  color: var(--ash);
+}
+.header__actions {
+  position: fixed;
+  z-index: 52;
   top: var(--pad-y);
   right: var(--gutter);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
-.invert {
+.header__cta {
+  /* a paper edge keeps the lime button readable when lime passes behind it */
+  box-shadow: 0 0 0 2px var(--paper);
+}
+.invert,
+.nbtn {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
-  background: var(--mist);
   display: grid;
   place-items: center;
-  transition: transform 0.6s var(--ease-out);
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut-sm)) 0, 100% var(--cut-sm), 100% 100%, 0 100%);
 }
 .invert svg {
   width: 20px;
   height: 20px;
+  transition: transform 0.6s var(--ease-out);
 }
 .invert circle {
   fill: none;
@@ -350,72 +470,179 @@ canvas {
 .invert path {
   fill: var(--ink);
 }
-.invert:hover,
-.invert[aria-pressed='true'] {
+.invert:hover svg,
+.invert[aria-pressed='true'] svg {
   transform: rotate(180deg);
 }
 
-/* ---------- Menu ---------- */
+/* The menu button is the N-mark. Open, its bar is joined by a second bar and the triangles
+   tuck away: an ×. */
+.nbtn {
+  background: var(--ink);
+}
+.nbtn svg {
+  width: 24px;
+  height: 24px;
+  overflow: visible;
+}
+.nbtn svg * {
+  transform-box: view-box;
+  transform-origin: 50px 50px;
+  transition: transform 0.5s var(--ease-io), opacity 0.3s;
+}
+.nbtn .nbtn__bar,
+.nbtn .nbtn__bar2 {
+  stroke: var(--paper);
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+.nbtn .nbtn__bar2 {
+  transform: rotate(90deg) scale(0);
+}
+.nbtn .nbtn__t1 {
+  fill: var(--paper);
+}
+.nbtn .nbtn__t2 {
+  fill: var(--lime);
+}
+.menu-open .nbtn .nbtn__bar2 {
+  transform: rotate(90deg) scale(1);
+}
+.menu-open .nbtn .nbtn__t1 {
+  transform: translate(-30px, 30px) scale(0);
+  opacity: 0;
+}
+.menu-open .nbtn .nbtn__t2 {
+  transform: translate(30px, -30px) scale(0);
+  opacity: 0;
+}
+
+/* ---------- Menu: a full-height panel from the right, cut in at 45° ---------- */
 .menu {
   position: fixed;
-  z-index: 49;
-  top: calc(var(--pad-y, 24px) + 62px);
-  top: clamp(72px, 7.2vw, 104px);
-  right: var(--gutter);
-  width: min(360px, calc(100vw - var(--gutter) * 2));
-  display: grid;
-  gap: 10px;
+  z-index: 51;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(480px, 100vw);
+  padding: calc(var(--pad-y, 24px) + 78px) clamp(24px, 3vw, 44px) clamp(24px, 3vw, 40px);
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
   visibility: hidden;
-  pointer-events: none;
+  clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%);
+  transition: clip-path 0.7s var(--ease-io), visibility 0s 0.7s;
 }
 .menu-open .menu {
-  pointer-events: auto;
-}
-.menu__card {
-  background: var(--card);
-  border-radius: var(--radius-card);
-  padding: var(--card-padding);
-  box-shadow: var(--shadow);
-}
-[data-theme='invert'] .menu__card {
-  box-shadow: inset 0 0 0 1px var(--line);
+  visibility: visible;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  transition: clip-path 0.7s var(--ease-io), visibility 0s;
 }
 .menu__links {
   display: grid;
-  gap: 6px;
-  margin-bottom: 20px;
+  border-top: 1px solid var(--line);
 }
 .menu__links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: var(--text-heading);
-  line-height: 1.15;
-  letter-spacing: -0.03em;
+  display: grid;
+  grid-template-columns: 3em 1fr auto;
+  align-items: baseline;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+.menu__links a small {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--ash);
 }
 .menu__links a::after {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--lime);
-  transform: scale(0);
-  transition: transform 0.45s var(--ease-out);
+  content: '→';
+  font-family: var(--mono);
+  font-size: 16px;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity 0.3s, transform 0.5s var(--ease-out);
 }
 .menu__links a:hover::after {
-  transform: scale(1);
+  opacity: 1;
+  transform: none;
 }
 .menu__cta {
   width: 100%;
+  margin-top: auto;
 }
 .menu__foot {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  font-size: var(--text-body-sm);
-  font-weight: 500;
+  font-family: var(--mono);
+  font-size: 13px;
   text-transform: uppercase;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
+}
+.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(11, 13, 18, 0.18);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s, visibility 0s 0.5s;
+}
+.menu-open .menu-scrim {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.5s, visibility 0s;
+}
+
+/* ---------- Crosshair: follows the cursor, snapped to the grid ---------- */
+.xhair {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.xhair.is-on {
+  opacity: 1;
+}
+.xhair__v,
+.xhair__h {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: var(--ink);
+  opacity: 0.18;
+  will-change: transform;
+}
+.xhair__v {
+  width: 1px;
+  height: 100%;
+}
+.xhair__h {
+  width: 100%;
+  height: 1px;
+}
+.xhair__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 3px 6px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  will-change: transform;
 }
 
 /* ---------- Floating request button ---------- */
@@ -440,9 +667,14 @@ canvas {
   opacity: 0;
   pointer-events: none;
 }
-/* on a wide screen the header pill is always in reach, so this one stays out of the way */
+/* on a wide screen the header button is always in reach, so this one stays out of the way */
 @media (min-width: 861px) {
   .fab {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .header__status {
     display: none;
   }
 }
@@ -451,20 +683,39 @@ canvas {
   .header .invert {
     display: none;
   }
-  .logo {
-    height: 30px;
-  }
   .fab {
     left: var(--gutter);
+  }
+  .pagegrid,
+  .ruler {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  /* on a phone the ruler keeps only its two labels */
+  .ruler {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .ruler i {
+    display: none;
+  }
+  .pagegrid i:nth-child(n + 5) {
+    display: none;
+  }
+  .pagegrid i:nth-child(4) {
+    border-right: 1px solid var(--line);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .roll__c,
+  .pill,
+  .pill::before,
   .pill__dot,
-  .pill__dots b,
   .fab,
-  .invert {
+  .menu,
+  .nbtn svg *,
+  .invert svg,
+  .ulink::after {
     transition: none;
   }
 }

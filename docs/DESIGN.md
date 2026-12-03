@@ -4,6 +4,22 @@ A refined rebuild of the NOIRGRID 3D studio site (`Desktop/wooo/design-showcase`
 same design language and signature motion, re-dressed in the Noirgrid brand and
 re-ordered around one job — getting a visitor to request a website.
 
+## 0. What is ours (and must stay that way)
+
+The first build followed lusion.co closely. Pass 3 replaced every borrowed signature with one derived from the **N-mark** (a 45° bar, two corner triangles, one lime) and the **grid** in the name. Keep it that way:
+
+| Instead of (Lusion) | Noirgrid does |
+|---|---|
+| A free-hand ribbon per section | **One grid line** (`src/scenes/gridline.ts`): enters from the right edge, runs straight on the 12-column grid, turns only at 90° or 45° with rounded elbows, leaves a `+` at each turn, cuts across the lime banner like the N's bar, rides the left margin with a **station** square at every section and left-column project (lime once passed), and ends at the form's *Send on WhatsApp* button, which answers when it arrives. Its tip, a lime arrowhead, follows the reader's eye line (62% down the screen). |
+| Big rounded corners | Square frames with one **cut corner** (`--cut`, read by the picture shader too). The hero frame instead carries the logo's two triangles in its corners: the frame *is* the N-mark. |
+| No structure on show | A **visible 12-column grid** (drawn by the canvas, so the water bends it), mono **kickers** as coordinates (`03 — Selected work`), **rulers** instead of tick rows, a desktop **crosshair** that snaps to grid lines. |
+| Card on the left that scales into a reel | The lime card sits **on the right** and grows **one column at a time**; the lime switches on in square cells along the diagonal. |
+| Two pills + dropdown menu | Header with a live `Kigali 13:54 · status` line, the lime request button, and the **N-mark menu button** that folds into an ×; a full-height panel menu cut in from the right. |
+| Letter-roll hovers, magnetic pills | Buttons: a fill sweeps through at 45°. Links: an underline draws and ends in a tick. Nothing follows the cursor except the crosshair and the water. |
+| Even two-column work grid | Asymmetric: lead project full width, then 7/5 and 5/7 spans with the narrow tile dropped; mono index numbers beside the titles. |
+| Smooth water | **Grid water**: the refraction moves in 14 px square cells. |
+| General Sans | Space Grotesk + Space Mono. |
+
 ## 1. Brand
 
 | Token | Hex | Use |
@@ -19,8 +35,8 @@ re-ordered around one job — getting a visitor to request a website.
 - **Light only.** The system's dark mode is ignored. Dark exists solely behind the "invert colours" toggle (header, menu, footer); the choice is remembered on that device.
 - **The hero never inverts.** It is a photograph of a studio set: pale wall, black letters, in both modes. The travelling ring is ink inside the frame and over lime, and turns paper-white while it is over the dark page.
 - Lime means "request". It is not used as decoration elsewhere, so the call to action is never competing with anything.
-- Type: General Sans 400 / 500. Display sizes run tight (`-0.03em`), line-height 0.9. Captions are 12px medium uppercase.
-- Radii: 15 (cards), 18 (inputs), full pills for buttons, large soft corners on picture frames.
+- Type: **Space Grotesk** 400/500 for headlines and text (display 500, tracking −0.045em, line-height 0.92); **Space Mono** 400 for every label, number, tag, button and coordinate (uppercase, 11–14px).
+- Shapes: square, with **one corner cut at 45°** (top-right) — frames, cards, buttons, chips. No rounded corners, no pills.
 - No gradients, no blur, no drop shadows beyond one soft card shadow.
 
 ## 2. Page order
@@ -43,8 +59,8 @@ a floating button on phones (hidden only while the form itself is on screen).
 - **The ring.** The O leaves the wordmark on first scroll, crosses the frame's edge, rides the page margin past the work and comes to rest beside the request form. Its bead rolls toward the cursor. (Wide screens and tablets only.)
 - **Water.** A fluid simulation under the cursor refracts the page and drags the pictures.
 - **Liquid pictures.** Tiles and the banner arrive with a wavy wipe and zoom on hover; the recordings play through the same effect.
-- **Lines drawn by scroll.** One lime, one tone-on-tone.
-- **Masked line reveals** for headings, **letter roll** on hover, **magnetic** pills.
+- **The grid line** (see §0). Replaces the free-hand ribbons.
+- **Masked line reveals** for headings.
 
 ## 3b. Lighting the wordmark
 

@@ -1,6 +1,8 @@
 import {
   Color,
+  Mesh,
   OrthographicCamera,
+  PlaneGeometry,
   SRGBColorSpace,
   Scene,
   ShaderMaterial,
@@ -12,7 +14,8 @@ import {
 } from 'three';
 import { env } from '../core/env';
 import { pointer } from '../core/pointer';
-import { brand, onTheme } from '../core/theme';
+import { brand, onTheme, theme } from '../core/theme';
+import { grid } from '../core/grid';
 import { Fluid, blit } from './fluid';
 import { View } from './view';
 
@@ -24,11 +27,14 @@ const COMPOSITE_FRAG = /* glsl */ `
   uniform vec2 uFluidTexel;
   uniform float uAmount;
   uniform float uTime;
+  uniform vec2 uCell;
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
   void main() {
-    vec2 v = texture2D(uFluid, vUv).xy * uFluidTexel;
+    // the water moves the page in square cells, like nudging the grid
+    vec2 q = (floor(vUv / uCell) + 0.5) * uCell;
+    vec2 v = texture2D(uFluid, q).xy * uFluidTexel;
     float m = length(v);
     vec2 off = v * 0.026 * uAmount;
 
@@ -41,8 +47,8 @@ const COMPOSITE_FRAG = /* glsl */ `
 
     // surface: treat speed as height and light its slope
     vec2 e = uFluidTexel * 3.0;
-    float hx = length(texture2D(uFluid, vUv + vec2(e.x, 0.0)).xy) - length(texture2D(uFluid, vUv - vec2(e.x, 0.0)).xy);
-    float hy = length(texture2D(uFluid, vUv + vec2(0.0, e.y)).xy) - length(texture2D(uFluid, vUv - vec2(0.0, e.y)).xy);
+    float hx = length(texture2D(uFluid, q + vec2(e.x, 0.0)).xy) - length(texture2D(uFluid, q - vec2(e.x, 0.0)).xy);
+    float hy = length(texture2D(uFluid, q + vec2(0.0, e.y)).xy) - length(texture2D(uFluid, q - vec2(0.0, e.y)).xy);
     vec2 slope = vec2(hx, hy) * 0.02;
     float s = length(slope);
     float body = smoothstep(0.02, 0.5, m * 1.6);
@@ -100,6 +106,7 @@ export class Stage {
     uFluid: { value: null as Texture | null },
     uFluidTexel: { value: new Vector2() },
     uScreen: { value: new Vector2(1, 1) },
+    uCellPx: { value: 14 },
   };
   private sceneRT: WebGLRenderTarget;
   private composite: ShaderMaterial;
@@ -108,6 +115,7 @@ export class Stage {
   private calm = 99;
   private sizedW = -1;
   private resizers: Array<() => void> = [];
+  private gridLines: Mesh<PlaneGeometry, ShaderMaterial>;
   private late: Array<(t: number, dt: number) => void> = [];
   private frameAvg = 16;
   private slowFrames = 0;
@@ -147,6 +155,7 @@ export class Stage {
         uFluidTexel: this.shared.uFluidTexel,
         uAmount: { value: env.reduced ? 0 : 1 },
         uTime: { value: 0 },
+        uCell: { value: new Vector2(0.01, 0.01) },
       },
     });
 
@@ -157,6 +166,48 @@ export class Stage {
       depthWrite: false,
       uniforms: { uScene: { value: this.sceneRT.texture } },
     });
+
+    // the page grid: hairlines down every column edge, under the pictures, moved by the water
+    this.gridLines = new Mesh(
+      new PlaneGeometry(1, 1),
+      new ShaderMaterial({
+        vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+        fragmentShader: `
+          precision highp float;
+          uniform float uX[13];
+          uniform float uN;
+          uniform float uDpr;
+          uniform vec4 uColor;
+          void main() {
+            float x = gl_FragCoord.x;
+            float d = 1e5;
+            for (int i = 0; i < 13; i++) {
+              if (float(i) >= uN) break;
+              d = min(d, abs(x - uX[i] * uDpr));
+            }
+            float a = clamp(1.0 - d / max(uDpr, 1.0), 0.0, 1.0);
+            if (a <= 0.0) discard;
+            gl_FragColor = vec4(uColor.rgb, uColor.a * a);
+          }`,
+        uniforms: {
+          uX: { value: new Array(13).fill(-100) },
+          uN: { value: 13 },
+          uDpr: { value: 1 },
+          uColor: { value: [0.043, 0.051, 0.071, 0.075] },
+        },
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+      }),
+    );
+    this.gridLines.renderOrder = 0;
+    this.gridLines.frustumCulled = false;
+    this.scene.add(this.gridLines);
+    const gridColor = () => {
+      this.gridLines.material.uniforms.uColor.value = theme.inverted ? [0.957, 0.961, 0.945, 0.07] : [0.043, 0.051, 0.071, 0.075];
+    };
+    gridColor();
+    onTheme(gridColor);
 
     this.resize();
     window.addEventListener('resize', () => {
@@ -208,6 +259,18 @@ export class Stage {
     this.camera.bottom = -this.H / 2;
     this.camera.updateProjectionMatrix();
     this.fluid.resize(this.W, this.H);
+    // water cells: 14 CSS px
+    (this.composite.uniforms.uCell.value as Vector2).set(14 / this.W, 14 / this.H);
+    this.shared.uCellPx.value = 14 * this.dpr;
+    // grid lines follow the CSS grid exactly
+    if (this.gridLines) {
+      const xs = grid.measure().lines();
+      const u = this.gridLines.material.uniforms;
+      u.uX.value = Array.from({ length: 13 }, (_, i) => xs[i] ?? -100);
+      u.uN.value = xs.length;
+      u.uDpr.value = this.dpr;
+      this.gridLines.scale.set(this.W, this.H, 1);
+    }
     this.views.forEach((v) => v.measureRadius());
     this.resizers.forEach((fn) => fn());
   }

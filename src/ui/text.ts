@@ -7,18 +7,6 @@ gsap.registerPlugin(SplitText, ScrollTrigger);
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
-/** Hover roll: every letter is doubled and slides up, one after another. */
-export function initRoll(root: ParentNode = document) {
-  root.querySelectorAll<HTMLElement>('[data-roll]').forEach((el) => buildRoll(el));
-}
-export function buildRoll(el: HTMLElement, text = el.textContent ?? '') {
-  el.setAttribute('aria-label', text);
-  el.classList.add('roll');
-  el.innerHTML = [...text]
-    .map((ch, i) => `<span class="roll__c" aria-hidden="true" style="--i:${i}" data-ch="${esc(ch)}">${esc(ch)}</span>`)
-    .join('');
-}
-
 const reveals = new Map<HTMLElement, { play: () => void }>();
 
 /** Masked line reveals. Lines are re-split automatically on resize / font load. */

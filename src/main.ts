@@ -8,10 +8,11 @@ import { env, smooth } from './core/env';
 import { tickPointer } from './core/pointer';
 import { initScroll, lenis } from './core/scroll';
 import { initTheme } from './core/theme';
-import { initMagnetic, initMenu } from './ui/chrome';
+import { initMenu, initStatus } from './ui/chrome';
 import { expandFromSlot } from './ui/expand';
 import { initRequest } from './ui/request';
-import { initReveal, initRoll, playReveal } from './ui/text';
+import { initCrosshair } from './ui/grid';
+import { initReveal, playReveal } from './ui/text';
 import { buildWork, drawPlaceholders, initPeek, initVideos } from './ui/work';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -36,11 +37,11 @@ function pageBox(el: HTMLElement) {
 function boot() {
   history.scrollRestoration = 'manual';
   buildWork();
-  initRoll();
   initTheme();
   initScroll();
   initMenu();
-  initMagnetic();
+  initStatus();
+  initCrosshair();
   initRequest();
   initVideos();
   initPeek();
@@ -66,6 +67,8 @@ function boot() {
     start: 'center 64%',
     endTrigger: $('.banner__wrap'),
     end: 'top 13%',
+    // it grows a grid column at a time
+    snap: 8,
     onProgress: (p) => {
       label.style.opacity = String(smooth(0.78, 1, p));
       label.style.pointerEvents = p > 0.9 ? 'auto' : 'none';

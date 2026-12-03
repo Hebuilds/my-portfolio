@@ -1,17 +1,25 @@
 /* Tokens — the Noirgrid brand. Three colours carry everything:
-   ink #0B0D12, lime #A6D800, paper #F4F5F1. The rest are tints of those. */
+   ink #0B0D12, lime #A6D800, paper #F4F5F1. The rest are tints of those.
+   Type: Space Grotesk (headlines, text) and Space Mono (labels, numbers, coordinates). */
 
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/GeneralSans-Regular.woff2') format('woff2');
+  font-family: 'Space Grotesk';
+  src: url('/fonts/SpaceGrotesk-400.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'General Sans';
-  src: url('/fonts/GeneralSans-Medium.woff2') format('woff2');
+  font-family: 'Space Grotesk';
+  src: url('/fonts/SpaceGrotesk-500.woff2') format('woff2');
   font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  src: url('/fonts/SpaceMono-400.woff2') format('woff2');
+  font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
@@ -33,26 +41,24 @@
   --shadow: rgba(11, 13, 18, 0.05) 0 6px 10px 0, rgba(11, 13, 18, 0.04) 0 2px 4px 0;
 
   /* Type */
-  --font: 'General Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
   --text-caption: 12px;
   --text-body-sm: 14px;
   --text-body: 16px;
-  --text-subheading: 20px;
-  --text-heading-sm: 26px;
   --text-heading: 38px;
-  --display: clamp(50px, 10vw, 144px);
-  --display-md: clamp(42px, 7.5vw, 108px);
+  --display: clamp(46px, 9.4vw, 136px);
+  --display-md: clamp(40px, 7vw, 100px);
 
-  /* Layout */
+  /* The grid: 12 columns between the gutters (4 on phones) */
   --gutter: clamp(20px, 5vw, 72px);
+  --gap: clamp(12px, 1.7vw, 24px);
   --card-padding: 24px;
 
-  /* Radius */
-  --radius-card: 15px;
-  --radius-input: 18px;
-  --radius-pill: 87.5px;
-  --r-tile: clamp(16px, 2.2vw, 30px);
-  --r-img: clamp(26px, 5vw, 72px);
+  /* Corners: Noirgrid frames are square with one corner cut at 45°, like the N-mark */
+  --cut: clamp(18px, 2.4vw, 36px);
+  --cut-sm: 10px;
+  --radius-input: 2px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

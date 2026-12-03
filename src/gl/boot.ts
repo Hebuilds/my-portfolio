@@ -1,19 +1,12 @@
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Color } from 'three';
 import { env } from '../core/env';
-import { onTheme, theme } from '../core/theme';
 import { Hero } from '../scenes/hero';
 import { Loop } from '../scenes/loop';
-import { Ribbon } from '../scenes/ribbon';
+import { GridLine } from '../scenes/gridline';
 import { Tiles } from '../scenes/tiles';
 import { Stage } from './stage';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
-
-const RIBBON = {
-  lime: () => (theme.inverted ? '#4F6608' : '#A6D800'),
-  quiet: () => (theme.inverted ? '#1F242D' : '#DADDD3'),
-};
 
 /**
  * Everything WebGL. This module (and three.js with it) is downloaded after the
@@ -44,66 +37,21 @@ export async function boot(): Promise<(time: number, dt: number) => void> {
   // ---- pictures ----
   const tiles = new Tiles(stage);
   tiles.bindThumbs([...document.querySelectorAll<HTMLElement>('[data-gl="tile"]')]);
-  const lime = [tiles.bindBanner($('[data-gl="banner"]')), tiles.bindPanel($('[data-gl="panel"]'))];
+  const banner = tiles.bindBanner($('[data-gl="banner"]'));
+  // the lime banner switches on cell by cell instead of the liquid wipe
+  if (banner) banner.u.uCells.value = stage.W <= 860 ? 10 : 22;
+  const lime = [banner, tiles.bindPanel($('[data-gl="panel"]'))];
   if (loop) loop.surfaces = lime.filter((v) => v !== null);
 
-  // ---- the lines drawn by scroll ----
-  const limeC = new Color(RIBBON.lime());
-  const quietC = new Color(RIBBON.quiet());
-  onTheme(() => {
-    limeC.set(RIBBON.lime());
-    quietC.set(RIBBON.quiet());
-  });
-  const ribbons = [
-    new Ribbon(
-      stage,
-      $('.statement'),
-      [
-        [-0.06, 0.05],
-        [0.09, 0.1],
-        [0.25, 0.27],
-        [0.33, 0.52],
-        [0.27, 0.8],
-        [0.12, 0.97],
-        [-0.02, 0.88],
-        [0.0, 0.66],
-        [0.2, 0.58],
-        [0.5, 0.74],
-        [0.78, 0.96],
-        [1.06, 0.9],
-      ],
-      limeC,
-      { start: 'top 82%', end: 'bottom 62%' },
-    ),
-    new Ribbon(
-      stage,
-      $('.services'),
-      [
-        [1.06, -0.03],
-        [0.82, 0.0],
-        [0.5, 0.03],
-        [0.3, 0.14],
-        [0.27, 0.33],
-        [0.44, 0.45],
-        [0.66, 0.4],
-        [0.74, 0.24],
-        [0.62, 0.1],
-        [0.52, 0.2],
-        [0.7, 0.52],
-        [0.9, 0.76],
-        [1.06, 0.9],
-      ],
-      quietC,
-      { start: 'top 80%', end: 'bottom 85%' },
-    ),
-  ];
+  // ---- the Noirgrid line: in from the right, along the grid, down to the send button ----
+  const line = new GridLine(stage);
 
   performance.mark('ng:gl-built');
   await Promise.all([hero.warm(), loop?.warm()]);
   performance.mark('ng:gl-compiled');
 
   const frame = (time: number, dt: number) => {
-    for (const r of ribbons) r.update(dt);
+    line.update(dt);
     stage.render(time, dt);
   };
 

@@ -22,6 +22,7 @@ Add `?static` to the address to see the page exactly as it is without 3D.
 | Email shown in the footer | `site.email` (empty = hidden) |
 | Email delivery of requests | `site.web3formsKey` — paste the free key from web3forms.com |
 | Instagram, TikTok… | `site.socials` |
+| Google Business Profile links (footer card, menu, request panel) | `site.google` — also update the structured data at the top of `index.html` if the phone, hours or links change |
 | Projects (title, tags, blurb) | `projects` |
 | A project's live link | `link` on that project — the tile then opens it (leave `''` for no link) |
 | A project's preview | recorded from the live site, see "Recording the previews" below |
@@ -70,7 +71,8 @@ Every "Request this" row in the services list jumps to the form with that type s
 - `src/scenes/loop.ts` — the ring that leaves the wordmark and rides down the page
 - `src/scenes/tiles.ts` + `src/ui/work.ts` — project stills, recordings, the recent-work row, service hover cards
 - `tools/capture.mjs` — records the live sites (not part of the built site)
-- `src/scenes/ribbon.ts` — the lines drawn by scroll
+- `src/scenes/gridline.ts` — the Noirgrid line: its route is built from the layout (the statement split, the lime banner, every `[data-station]` element, and the `[data-line-end]` button)
+- `src/core/grid.ts` + `src/ui/grid.ts` — the 12-column grid in pixels, and the crosshair
 - `src/gl/fluid.ts` + `stage.ts` — the water under the cursor
 - `src/ui/request.ts` — the form
 - `src/styles/` — tokens (colours, type), base components, section layout

@@ -24,6 +24,8 @@ export function expandFromSlot(opts: {
   endTrigger: HTMLElement;
   end: string;
   onProgress?: (p: number, eased: number) => void;
+  /** grow in this many steps, each one landing on a grid column, with a short ease between */
+  snap?: number;
 }) {
   const { frame, slot } = opts;
   let S: Box = { x: 0, y: 0, w: 1, h: 1 };
@@ -34,7 +36,15 @@ export function expandFromSlot(opts: {
     F = opts.natural();
   };
   const apply = (p: number) => {
-    const e = p * p * (3 - 2 * p);
+    let e = p * p * (3 - 2 * p);
+    if (opts.snap && p > 0 && p < 1) {
+      const n = opts.snap;
+      const i = Math.floor(e * n);
+      const f = e * n - i;
+      // hold on each column, then move quickly to the next
+      const g = Math.min(1, Math.max(0, (f - 0.55) / 0.45));
+      e = (i + g * g * (3 - 2 * g)) / n;
+    }
     if (p >= 1) frame.style.transform = '';
     else {
       const x = lerp(S.x, F.x, e) - F.x;

@@ -28,8 +28,11 @@ const FRAG = /* glsl */ `
   uniform sampler2D uFluid;
   uniform vec2 uFluidTexel;
   uniform vec2 uScreen;
+  uniform float uCellPx;
   uniform vec2 uSize;
   uniform float uRadius;
+  uniform float uCut;
+  uniform float uCells;
   uniform float uTexAspect;
   uniform float uMix;
   uniform float uReveal;
@@ -42,6 +45,12 @@ const FRAG = /* glsl */ `
   uniform vec3 uDuoA;
   uniform vec3 uDuoB;
 
+  // a rectangle with its top-right corner cut off at 45° (the N-mark's angle)
+  float sdCut(vec2 p, vec2 b, float c) {
+    vec2 q = abs(p) - b;
+    float box = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    return max(box, (p.x + p.y - (b.x + b.y - c)) * 0.70710678);
+  }
   float sdRound(vec2 p, vec2 b, float r) {
     vec2 q = abs(p) - b + r;
     return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r;
@@ -72,7 +81,7 @@ const FRAG = /* glsl */ `
   void main() {
     vec2 p = (vUv - 0.5) * uSize;
     float r = min(uRadius, min(uSize.x, uSize.y) * 0.5);
-    float d = sdRound(p, uSize * 0.5, r);
+    float d = uCut > 0.0 ? sdCut(p, uSize * 0.5, uCut) : sdRound(p, uSize * 0.5, r);
     float alpha = 1.0 - smoothstep(-1.0, 0.6, d);
     if (alpha <= 0.0) discard;
 
@@ -81,6 +90,16 @@ const FRAG = /* glsl */ `
     float t = uReveal;
     float field = (1.0 - vUv.y) * 0.62 + n * 0.38;
     float mask = smoothstep(field - 0.02, field + 0.1, t * 1.14);
+    if (uCells > 0.0) {
+      // square cells switch on one by one, sweeping down-right along the diagonal
+      vec2 cs = vec2(uSize.x / uCells);
+      vec2 cell = floor((vUv * uSize) / cs);
+      vec2 cn = floor(uSize / cs) + 1.0;
+      float order = (cell.x / cn.x + (cn.y - 1.0 - cell.y) / cn.y) * 0.5 + fract(sin(dot(cell, vec2(12.9, 78.2))) * 43758.5) * 0.08;
+      float on = smoothstep(order, order + 0.06, t * 1.12);
+      vec2 inCell = fract((vUv * uSize) / cs) - 0.5;
+      mask = on * step(max(abs(inCell.x), abs(inCell.y)), 0.5 * on + 0.001);
+    }
     if (mask <= 0.0) discard;
     float settle = (1.0 - t) * (1.0 - t);
 
@@ -89,7 +108,8 @@ const FRAG = /* glsl */ `
     uv.y -= settle * 0.22 * (0.4 + n);
 
     // the fluid under the cursor drags the picture with it
-    vec2 vel = texture2D(uFluid, gl_FragCoord.xy / uScreen).xy * uFluidTexel;
+    vec2 fq = (floor(gl_FragCoord.xy / uCellPx) + 0.5) * uCellPx;
+    vec2 vel = texture2D(uFluid, fq / uScreen).xy * uFluidTexel;
     vec2 off = vel * uDistort;
 
     vec3 col = sampleRGB(uTex, uv, off);
@@ -140,7 +160,7 @@ export class View {
 
   constructor(
     public el: HTMLElement,
-    shared: { uFluid: { value: Texture | null }; uFluidTexel: { value: Vector2 }; uScreen: { value: Vector2 } },
+    shared: { uFluid: { value: Texture | null }; uFluidTexel: { value: Vector2 }; uScreen: { value: Vector2 }; uCellPx: { value: number } },
   ) {
     const mat = new ShaderMaterial({
       vertexShader: VERT,
@@ -154,8 +174,11 @@ export class View {
         uFluid: shared.uFluid,
         uFluidTexel: shared.uFluidTexel,
         uScreen: shared.uScreen,
+        uCellPx: shared.uCellPx,
         uSize: { value: new Vector2(1, 1) },
         uRadius: { value: 0 },
+        uCut: { value: 0 },
+        uCells: { value: 0 },
         uTexAspect: { value: 1.5 },
         uMix: { value: 0 },
         uReveal: { value: 1 },
@@ -178,8 +201,14 @@ export class View {
 
   measureRadius() {
     if (!this.autoRadius) return;
-    const r = parseFloat(getComputedStyle(this.el).borderTopLeftRadius) || 0;
-    this.u.uRadius.value = r;
+    const cs = getComputedStyle(this.el);
+    this.u.uRadius.value = parseFloat(cs.borderTopLeftRadius) || 0;
+    // the corner cut is declared in CSS (--cut) so the still fallback and the canvas agree
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:absolute;visibility:hidden;width:var(--cut)';
+    this.el.appendChild(probe);
+    this.u.uCut.value = probe.offsetWidth;
+    probe.remove();
   }
 
   setTexture(tex: Texture, aspect: number) {

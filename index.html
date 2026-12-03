@@ -10,9 +10,37 @@
     <meta property="og:title" content="Noirgrid — websites designed and built in Kigali" />
     <meta property="og:description" content="Websites, online shops and web platforms. See the work, then request yours." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://noirgrid.vercel.app/" />
+    <link rel="canonical" href="https://noirgrid.vercel.app/" />
+    <!-- Ties this site to the Google Business Profile (keep in step with `google` in src/site.ts) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": "https://noirgrid.vercel.app/#business",
+        "name": "Noirgrid",
+        "description": "Independent web studio in Kigali: websites, online shops and web platforms, designed, built and launched.",
+        "url": "https://noirgrid.vercel.app/",
+        "logo": "https://noirgrid.vercel.app/brand/03_noirgrid_light_N_mark.png",
+        "image": "https://noirgrid.vercel.app/brand/01_noirgrid_light_horizontal.png",
+        "telephone": "+250789901219",
+        "address": { "@type": "PostalAddress", "addressLocality": "Kigali", "addressCountry": "RW" },
+        "areaServed": { "@type": "City", "name": "Kigali" },
+        "geo": { "@type": "GeoCoordinates", "latitude": -1.9297706, "longitude": 30.1272444 },
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "00:00",
+          "closes": "23:59"
+        },
+        "hasMap": "https://maps.google.com/?cid=2724946916028495806",
+        "sameAs": ["https://maps.google.com/?cid=2724946916028495806", "https://www.instagram.com/noirgrid.rw/", "https://www.tiktok.com/@noirgrid"]
+      }
+    </script>
     <link rel="icon" href="/brand/n-mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/GeneralSans-Regular.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/GeneralSans-Medium.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SpaceGrotesk-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SpaceMono-400.woff2" as="font" type="font/woff2" crossorigin />
     <script>
       // Light is the default, always. Inverted colours only if the visitor chose them here before.
       (function () {
@@ -27,97 +55,111 @@
   <body>
     <canvas id="gl" aria-hidden="true"></canvas>
 
+    <!-- The grid, drawn behind everything (the canvas draws it when 3D is on) -->
+    <div class="pagegrid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="gridprobe" aria-hidden="true"></div>
+
     <!-- Header -->
     <header class="header">
       <a class="header__logo" href="#top" data-scroll-to="#top" aria-label="Noirgrid — back to top">
         <img class="logo logo--light" src="/brand/01_noirgrid_light_horizontal.png" alt="Noirgrid" width="3000" height="750" />
         <img class="logo logo--dark" src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
       </a>
+      <p class="header__status" aria-label="Studio status"><i aria-hidden="true"></i><span>Kigali <time data-clock>--:--</time></span><span data-studio-status></span></p>
       <div class="header__actions">
         <button class="invert" type="button" data-invert aria-pressed="false" aria-label="Invert colours" title="Invert colours">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" /></svg>
         </button>
-        <a class="pill pill--lime header__cta" href="#request" data-scroll-to="#request" data-magnetic>
-          <i class="pill__dot"></i><span data-roll>Request a website</span>
+        <a class="pill pill--lime header__cta" href="#request" data-scroll-to="#request">
+          <i class="pill__dot"></i><span>Request a website</span>
         </a>
-        <button class="pill pill--haze menu-toggle" type="button" aria-expanded="false" aria-controls="menu" data-magnetic>
-          <span data-roll class="menu-toggle__open">Menu</span>
-          <i class="pill__dots"><b></b><b></b></i>
+        <button class="nbtn menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <line class="nbtn__bar" x1="24" y1="18" x2="76" y2="82" />
+            <line class="nbtn__bar2" x1="24" y1="18" x2="76" y2="82" />
+            <path class="nbtn__t1" d="M8 66 L8 92 L32 92 Z" />
+            <path class="nbtn__t2" d="M67 8 L93 8 L93 34 Z" />
+          </svg>
         </button>
       </div>
     </header>
 
-    <!-- Menu -->
-    <nav class="menu" id="menu" aria-hidden="true">
-      <div class="menu__card">
-        <ul class="menu__links">
-          <li><a href="#work" data-scroll-to="#work"><span data-roll>Work</span></a></li>
-          <li><a href="#services" data-scroll-to="#services"><span data-roll>Services</span></a></li>
-          <li><a href="#process" data-scroll-to="#process"><span data-roll>How it works</span></a></li>
-          <li><a href="#about" data-scroll-to="#about"><span data-roll>About</span></a></li>
-        </ul>
-        <a class="pill pill--lime pill--xl menu__cta" href="#request" data-scroll-to="#request">
-          <i class="pill__dot"></i><span data-roll>Request a website</span>
-        </a>
-      </div>
-      <div class="menu__card menu__foot">
-        <a data-wa href="#request"><span data-roll>WhatsApp me</span></a>
-        <button type="button" data-invert aria-pressed="false"><span data-roll>Invert colours</span></button>
+    <!-- Menu: a panel from the right -->
+    <div class="menu-scrim" data-menu-close></div>
+    <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
+      <ul class="menu__links">
+        <li><a href="#work" data-scroll-to="#work"><small>03</small>Work</a></li>
+        <li><a href="#services" data-scroll-to="#services"><small>04</small>Services</a></li>
+        <li><a href="#process" data-scroll-to="#process"><small>05</small>How it works</a></li>
+        <li><a href="#about" data-scroll-to="#about"><small>02</small>About</a></li>
+      </ul>
+      <a class="pill pill--lime pill--xl menu__cta" href="#request" data-scroll-to="#request">
+        <span>Request a website</span><i class="pill__dot"></i>
+      </a>
+      <div class="menu__foot">
+        <a data-wa href="#request"><span class="ulink">WhatsApp me</span></a>
+        <a data-google href="#request" target="_blank" rel="noopener"><span class="ulink">Google Maps</span></a>
+        <button type="button" data-invert aria-pressed="false"><span class="ulink">Invert colours</span></button>
       </div>
     </nav>
 
     <!-- Always-there request button (after the hero, until the form is on screen) -->
     <a class="fab pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
-      <i class="pill__dot"></i><span>Request a website</span>
+      <span>Request a website</span><i class="pill__dot"></i>
     </a>
 
     <main id="main">
       <!-- 01 Hero -->
       <section class="hero" id="top">
-        <div class="hero__top">
+        <div class="hero__top grid12">
           <h1 class="hero__lede" data-reveal>Websites people remember. Designed, built and launched by Noirgrid in Kigali, for businesses anywhere.</h1>
           <div class="hero__cta">
-            <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request" data-magnetic>
-              <i class="pill__dot"></i><span data-roll>Request a website</span>
+            <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
+              <span>Request a website</span><i class="pill__dot"></i>
             </a>
             <a class="pill pill--line pill--xl" href="#work" data-scroll-to="#work">
-              <span data-roll>See the work</span>
+              <span>See the work</span><i aria-hidden="true">↓</i>
             </a>
           </div>
         </div>
         <div class="hero__frame" data-gl="hero">
           <img class="hero__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" />
+          <i class="hero__tri hero__tri--a" aria-hidden="true"></i>
+          <i class="hero__tri hero__tri--b" aria-hidden="true"></i>
         </div>
-        <div class="ticks ticks--hero" aria-hidden="true">
-          <i>+</i><i>+</i><span class="ticks__label">Push the letters around</span><i>+</i><i>+</i>
+        <div class="ruler" aria-hidden="true">
+          <span class="ruler__label">01 — Push the letters around</span><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><span class="ruler__end">Kigali — RW</span>
         </div>
       </section>
 
       <!-- Recent work: the real sites, one tap from the top of the page -->
-      <nav class="recent" aria-label="Recent work">
+      <nav class="recent grid12" aria-label="Recent work">
         <p class="note">Recent work</p>
         <ul class="recent__list" data-recent></ul>
       </nav>
 
       <!-- 02 About -->
       <section class="statement" id="about">
+        <p class="kicker" data-station><b>02</b><span>— About</span></p>
         <h2 class="display statement__title" data-reveal>Design and code<br />from one desk</h2>
-        <div class="split">
-          <div class="split__media">
-            <div class="slot" data-slot="banner"></div>
-          </div>
+        <div class="split grid12">
           <div class="split__copy">
             <p class="lead" data-reveal>Noirgrid is an independent web studio. I design the pages, write the code and put the site online. So far that has meant a live auction room, an art marketplace, a fashion store with a virtual fitting room and a lakeside property site. You talk to the person doing the work, from the first message to launch day.</p>
-            <a class="pill pill--paper" href="#process" data-scroll-to="#process" data-magnetic>
-              <i class="pill__dot"></i><span data-roll>How it works</span>
+            <a class="pill pill--paper" href="#process" data-scroll-to="#process">
+              <span>How it works</span><i class="pill__dot"></i>
             </a>
+          </div>
+          <div class="split__media">
+            <div class="slot" data-slot="banner"></div>
           </div>
         </div>
       </section>
 
-      <!-- 03 Request banner: grows out of the small card above -->
+      <!-- 03 Request banner: grows out of the small card above, column by column -->
       <section class="banner">
-        <div class="ticks ticks--five" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i><i>+</i></div>
+        <div class="ruler" aria-hidden="true">
+          <span class="ruler__label">Start a project</span><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><span class="ruler__end">→ Form</span>
+        </div>
         <div class="banner__wrap">
           <div class="banner__frame" data-gl="banner"><canvas aria-hidden="true"></canvas></div>
           <a class="banner__label" href="#request" data-scroll-to="#request" aria-label="Request a website">
@@ -126,26 +168,27 @@
             <span>a website</span>
           </a>
         </div>
-        <div class="ticks ticks--five" aria-hidden="true"><i>+</i><i>+</i><i>+</i><i>+</i><i>+</i></div>
       </section>
 
       <!-- 04 Work -->
       <section class="work" id="work">
-        <header class="work__head">
+        <p class="kicker" data-station><b>03</b><span>— Selected work</span></p>
+        <header class="work__head grid12">
           <h2 class="display display--md" data-reveal>Selected work</h2>
           <p class="note" data-reveal>Seven live sites. Each preview is a recording of the real thing; open any of them and try it.</p>
         </header>
-        <div class="work__grid" data-work-grid></div>
-        <div class="work__more">
+        <div class="work__grid grid12" data-work-grid></div>
+        <div class="work__more grid12">
           <p class="lead">Yours could be the eighth.</p>
-          <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request" data-magnetic>
-            <i class="pill__dot"></i><span data-roll>Request a website</span>
+          <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
+            <span>Request a website</span><i class="pill__dot"></i>
           </a>
         </div>
       </section>
 
       <!-- 05 Services -->
       <section class="services" id="services">
+        <p class="kicker" data-station><b>04</b><span>— Services</span></p>
         <h2 class="display display--md services__title" data-reveal>What do<br />you need?</h2>
         <ul class="services__list" data-services></ul>
       </section>
@@ -153,10 +196,10 @@
       <!-- 06 Process -->
       <section class="process" id="process">
         <header class="process__head">
-          <p class="note">How it works</p>
+          <p class="kicker" data-station><b>05</b><span>— How it works</span></p>
           <h2 class="display display--md" data-reveal>Three steps<br />to launch</h2>
         </header>
-        <ol class="process__steps">
+        <ol class="process__steps grid12">
           <li>
             <span class="process__no">01</span>
             <h3>You write</h3>
@@ -180,13 +223,14 @@
         <div class="request__panel" data-gl="panel">
           <canvas class="request__bg" aria-hidden="true"></canvas>
           <div class="request__head">
-            <p class="note">Start here</p>
+            <p class="kicker" data-station><b>06</b><span>— Start here</span></p>
             <h2 class="display display--md request__title">Request<br />a website</h2>
             <p class="lead">Fill this in and WhatsApp opens with your message already written. Nothing is sent until you press send there.</p>
             <p class="request__alt">
               Rather just talk? <a data-wa href="#request">Message me on WhatsApp</a>
               <span data-phone></span>
               <a data-mail href="#request" hidden></a>
+              <a data-google href="#request" target="_blank" rel="noopener">Find Noirgrid on Google Maps ↗</a>
             </p>
             <div class="request__ring" data-ring-dock aria-hidden="true"></div>
           </div>
@@ -234,11 +278,11 @@
             <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="rform__send">
-              <button class="pill pill--ink pill--xl" type="submit" data-send="whatsapp">
-                <i class="pill__dot"></i><span data-roll>Send on WhatsApp</span>
+              <button class="pill pill--ink pill--xl" type="submit" data-send="whatsapp" data-line-end>
+                <span>Send on WhatsApp</span><i class="pill__dot"></i>
               </button>
               <button class="pill pill--line pill--xl" type="submit" data-send="email" hidden>
-                <span data-roll>Send by email</span>
+                <span>Send by email</span>
               </button>
             </div>
             <p class="rform__status" data-status role="status" aria-live="polite"></p>
@@ -252,10 +296,21 @@
         <img class="logo logo--light" src="/brand/01_noirgrid_light_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
         <img class="logo logo--dark" src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
         <p>Independent web studio in Kigali, Rwanda. Working with clients anywhere.</p>
+        <div class="gbp" data-gbp>
+          <span class="gbp__g" aria-hidden="true">G</span>
+          <div class="gbp__body">
+            <p class="gbp__name">Noirgrid on Google</p>
+            <p class="gbp__meta"><span data-gbp-category></span> · <span data-gbp-hours></span></p>
+            <p class="gbp__links">
+              <a data-google href="#request" target="_blank" rel="noopener"><span class="ulink">View profile</span> ↗</a>
+              <a data-google-review href="#request" target="_blank" rel="noopener"><span class="ulink">Write a review</span> ↗</a>
+            </p>
+          </div>
+        </div>
       </div>
       <div class="footer__col">
         <p class="note">Contact</p>
-        <a data-wa href="#request"><span data-roll>WhatsApp</span></a>
+        <a data-wa href="#request"><span class="ulink">WhatsApp</span></a>
         <span data-phone></span>
         <a data-mail href="#request" hidden></a>
       </div>
@@ -264,14 +319,14 @@
       </div>
       <div class="footer__col">
         <p class="note">Site</p>
-        <a href="#work" data-scroll-to="#work"><span data-roll>Work</span></a>
-        <a href="#services" data-scroll-to="#services"><span data-roll>Services</span></a>
-        <a href="#request" data-scroll-to="#request"><span data-roll>Request a website</span></a>
+        <a href="#work" data-scroll-to="#work"><span class="ulink">Work</span></a>
+        <a href="#services" data-scroll-to="#services"><span class="ulink">Services</span></a>
+        <a href="#request" data-scroll-to="#request"><span class="ulink">Request a website</span></a>
       </div>
       <div class="footer__meta">
         <span>©2026 Noirgrid</span>
-        <button type="button" data-invert aria-pressed="false"><span data-roll>Invert colours</span></button>
-        <a href="#top" data-scroll-to="#top"><span data-roll>Back to top</span></a>
+        <button type="button" data-invert aria-pressed="false"><span class="ulink">Invert colours</span></button>
+        <a href="#top" data-scroll-to="#top"><span class="ulink">Back to top</span></a>
       </div>
     </footer>
 

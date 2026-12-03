@@ -25,10 +25,13 @@ export function buildWork() {
           : `<canvas aria-hidden="true"></canvas>`;
         const inner = `
           <div class="work__thumb" data-gl="tile">${media}${p.video ? '<button class="work__play" type="button" hidden>Play preview</button>' : ''}</div>
-          <p class="work__tags"><span>${esc(p.tags)}</span><span>${esc(p.year)}</span></p>
-          <h3 class="work__title"><span class="work__arrow" aria-hidden="true">${p.link ? '↗' : '→'}</span><span data-roll>${esc(p.title)}</span></h3>
-          <p class="work__blurb">${esc(p.blurb)}</p>
-          ${p.link ? '<span class="work__visit">Visit the live site <i aria-hidden="true">↗</i></span>' : ''}`;
+          <div class="work__line" data-station>
+            <span class="work__no">${String(i + 1).padStart(2, '0')}</span>
+            <h3 class="work__title"><span class="work__arrow" aria-hidden="true">${p.link ? '↗' : '→'}</span><span>${esc(p.title)}</span></h3>
+            <p class="work__tags"><span>${esc(p.tags)}</span><span>${esc(p.year)}</span></p>
+            <p class="work__blurb">${esc(p.blurb)}</p>
+            ${p.link ? '<span class="work__visit">Visit the live site <i aria-hidden="true">↗</i></span>' : ''}
+          </div>`;
         const cls = `work__item${i === 0 ? ' work__item--lead' : ''}`;
         return p.link
           ? `<a class="${cls}" id="work-${esc(p.id)}" href="${esc(p.link)}" target="_blank" rel="noopener" data-project="${i}">${inner}</a>`
@@ -52,7 +55,7 @@ export function buildWork() {
     .querySelector<HTMLElement>('[data-socials]')
     ?.insertAdjacentHTML(
       'beforeend',
-      site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener"><span data-roll>${esc(s.label)}</span></a>`).join(''),
+      site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener"><span class="ulink">${esc(s.label)}</span></a>`).join(''),
     );
 
   const list = document.querySelector<HTMLElement>('[data-services]');
@@ -69,7 +72,7 @@ export function buildWork() {
             <span class="service__no">${String(i + 1).padStart(2, '0')}</span>
             <span class="service__title">${esc(s.title)}</span>
             <span class="service__body">${esc(s.body)}${eg}</span>
-            <span class="service__go"><span data-roll>Request this</span><i aria-hidden="true">→</i></span>
+            <span class="service__go"><span>Request this</span><i aria-hidden="true">→</i></span>
           </a>
         </li>`;
       })

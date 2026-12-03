@@ -1,67 +1,51 @@
-import gsap from 'gsap';
-import { env } from '../core/env';
-import { buildRoll } from './text';
+import { site } from '../site';
 
-/** Menu card: opens from the MENU pill, closes on outside click / Esc / navigation. */
+/**
+ * The menu: a panel that cuts in from the right. The N-mark button folds into an ×.
+ * Closes on Esc, on the scrim, and on any link inside it; focus stays inside while open.
+ */
 export function initMenu() {
   const html = document.documentElement;
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle')!;
-  const label = toggle.querySelector<HTMLElement>('.menu-toggle__open')!;
   const menu = document.querySelector<HTMLElement>('.menu')!;
-  const cards = menu.querySelectorAll<HTMLElement>('.menu__card');
   let open = false;
 
+  const focusables = () => [...menu.querySelectorAll<HTMLElement>('a[href], button:not([hidden])')];
   const set = (next: boolean) => {
     if (next === open) return;
     open = next;
     html.classList.toggle('menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     menu.setAttribute('aria-hidden', String(!open));
-    buildRoll(label, open ? 'Close' : 'Menu');
-    gsap.killTweensOf(cards);
-    if (open) {
-      gsap.set(menu, { visibility: 'visible' });
-      gsap.fromTo(
-        cards,
-        { opacity: 0, y: -14, scale: 0.94, transformOrigin: '100% 0%' },
-        { opacity: 1, y: 0, scale: 1, duration: env.reduced ? 0 : 0.7, ease: 'expo.out', stagger: 0.07 },
-      );
-    } else {
-      gsap.to(cards, {
-        opacity: 0,
-        y: -8,
-        scale: 0.97,
-        duration: env.reduced ? 0 : 0.3,
-        ease: 'power2.in',
-        onComplete: () => gsap.set(menu, { visibility: 'hidden' }),
-      });
-    }
+    if (open) window.setTimeout(() => focusables()[0]?.focus({ preventScroll: true }), 60);
+    else if (menu.contains(document.activeElement)) toggle.focus({ preventScroll: true });
   };
 
   toggle.addEventListener('click', () => set(!open));
+  document.querySelectorAll('[data-menu-close]').forEach((el) => el.addEventListener('click', () => set(false)));
   window.addEventListener('menu:close', () => set(false));
-  window.addEventListener('keydown', (e) => e.key === 'Escape' && set(false));
-  document.addEventListener('pointerdown', (e) => {
+  window.addEventListener('keydown', (e) => {
     if (!open) return;
-    const t = e.target as Node;
-    if (!menu.contains(t) && !toggle.contains(t)) set(false);
+    if (e.key === 'Escape') return set(false);
+    if (e.key !== 'Tab') return;
+    // keep Tab inside the panel (and its toggle)
+    const list = [toggle, ...focusables()];
+    const i = list.indexOf(document.activeElement as HTMLElement);
+    const next = e.shiftKey ? (i <= 0 ? list.length - 1 : i - 1) : i === list.length - 1 ? 0 : i + 1;
+    e.preventDefault();
+    list[next].focus();
   });
 }
 
-/** Pills lean toward the cursor and spring back. */
-export function initMagnetic() {
-  if (env.touch || env.reduced) return;
-  document.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    const xTo = gsap.quickTo(el, 'x', { duration: 0.9, ease: 'elastic.out(1, 0.45)' });
-    const yTo = gsap.quickTo(el, 'y', { duration: 0.9, ease: 'elastic.out(1, 0.45)' });
-    el.addEventListener('pointermove', (e) => {
-      const b = el.getBoundingClientRect();
-      xTo((e.clientX - (b.left + b.width / 2)) * 0.32);
-      yTo((e.clientY - (b.top + b.height / 2)) * 0.42);
-    });
-    el.addEventListener('pointerleave', () => {
-      xTo(0);
-      yTo(0);
-    });
-  });
+/** The header's live line: local time in Kigali and the studio's status. */
+export function initStatus() {
+  const clock = document.querySelector<HTMLElement>('[data-clock]');
+  const status = document.querySelector<HTMLElement>('[data-studio-status]');
+  if (status) status.textContent = site.status;
+  if (!clock) return;
+  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Kigali' });
+  const tick = () => (clock.textContent = fmt.format(new Date()));
+  tick();
+  window.setInterval(tick, 15000);
 }

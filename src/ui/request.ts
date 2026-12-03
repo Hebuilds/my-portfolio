@@ -68,6 +68,13 @@ export function initRequest() {
     a.textContent = site.email;
   });
   document.querySelectorAll<HTMLElement>('[data-phone]').forEach((el) => (el.textContent = site.whatsappDisplay));
+  // the Google Business Profile
+  const g = site.google;
+  document.querySelectorAll<HTMLAnchorElement>('[data-google]').forEach((a) => (g.profile ? (a.href = g.profile) : (a.hidden = true)));
+  document.querySelectorAll<HTMLAnchorElement>('[data-google-review]').forEach((a) => (g.review ? (a.href = g.review) : (a.hidden = true)));
+  document.querySelectorAll<HTMLElement>('[data-gbp]').forEach((el) => (el.hidden = !g.profile));
+  document.querySelectorAll<HTMLElement>('[data-gbp-category]').forEach((el) => (el.textContent = g.category));
+  document.querySelectorAll<HTMLElement>('[data-gbp-hours]').forEach((el) => (el.textContent = g.hours));
 
   // ---- a service row or menu link can pre-select the website type ----
   const pick = (id: string) => {
