@@ -15,7 +15,7 @@ npm run build      # production build in dist/
 
 ## Branches
 
-- `main` is the live site (noirgrid.vercel.app).
+- `main` is the live site (noirgrid.dev).
 - `redesign` holds this design. Vercel builds a preview link for it; nothing reaches the
   live site until `redesign` is merged into `main`.
 

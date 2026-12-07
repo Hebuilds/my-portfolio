@@ -7,7 +7,7 @@ export const site = {
   name: 'Noirgrid',
   city: 'Kigali, Rwanda',
   /** where this site lives (also in the structured data at the top of index.html) */
-  url: 'https://noirgrid.vercel.app',
+  url: 'https://noirgrid.dev',
 
   /** WhatsApp number in international format, digits only (no "+", no spaces). */
   whatsapp: '250789901219',
