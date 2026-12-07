@@ -32,11 +32,15 @@ const FPS = 20;
  * file budget and the starting quality. virtual: the page's clock only moves when a frame is
  * taken (1/fps per frame), so however slow the screenshots are, the site sees one smooth,
  * unbroken scroll: nothing snaps back, and animations play at their true speed.
+ * kbps: encode in two passes at this average rate instead of stepping the quality down;
+ * fast scrolling stays sharper for the same file size (1550 kbps × 12 s ≈ 2.2 MB).
+ * jump: set the scroll position directly each frame instead of sending wheel turns
+ * (screenshots at dpr 2 swallow some wheel input; this always lands where it should).
  */
 const SITES = {
   ibg: { url: 'https://ibgcbc.org', distance: 5200, frames: 170, settle: 5000, poster: 0 },
   auction: { url: 'https://ibgcbc.org/auction', distance: 3600, frames: 150, settle: 6000, poster: 0 },
-  iyawe: { url: 'https://www.iyawe.art/en', distance: 7750, frames: 480, settle: 10000, poster: 0, dpr: 2, fps: 30, hold: 27, ease: true, virtual: true, crf: 23, maxBytes: 2_600_000 },
+  iyawe: { url: 'https://www.iyawe.art/en', distance: 7750, frames: 360, settle: 10000, poster: 0, dpr: 2, fps: 30, hold: 12, ease: true, virtual: true, jump: true, kbps: 1550 },
   clothing: { url: 'https://edisonfashion.igbb.workers.dev', distance: 4200, frames: 170, settle: 5000, startY: 260, poster: 0 },
   ituze: { url: 'https://residence-eta.vercel.app', distance: 6000, frames: 180, settle: 30000, poster: 0 },
   burger: { url: 'https://noirgrid-burger.vercel.app', distance: 6000, frames: 180, settle: 20000, poster: 0 },
@@ -148,9 +152,11 @@ for (const id of ids.length ? ids : Object.keys(SITES)) {
     return s.distance * (s.ease ? (1 - Math.cos(Math.PI * t)) / 2 : t);
   };
   for (let i = 0; i < n; i++) {
-    await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: s.dpr > 1 ? 92 : 94 });
+    await page.screenshot({ path: path.join(dir, `f_${String(i).padStart(4, '0')}.jpg`), type: 'jpeg', quality: s.dpr > 1 ? 92 : 94, captureBeyondViewport: false });
+    if (i % 60 === 0 || i === n - 1) console.log(`  frame ${i}: scrolled to ${await page.evaluate(() => Math.round(scrollY))}`);
     const k = i - hold;
-    if (k >= 0) await page.mouse.wheel({ deltaY: at(k + 1) - at(k) });
+    if (k >= 0 && s.jump) await page.evaluate((y) => window.scrollTo(0, y), at(k + 1));
+    else if (k >= 0) await page.mouse.wheel({ deltaY: at(k + 1) - at(k) });
     if (s.virtual) {
       await sleep(8);
       await tick(probe ? 1400 : 1000 / (s.fps ?? FPS));
@@ -170,9 +176,16 @@ for (const id of ids.length ? ids : Object.keys(SITES)) {
   const fade = `fade=t=in:st=0:d=0.4:color=0xF4F5F1,fade=t=out:st=${(secs - 0.4).toFixed(2)}:d=0.4:color=0xF4F5F1`;
   const mp4 = path.join(OUT, `${id}.mp4`);
   // photo-heavy sites compress worse: step the quality down until the clip is under the cap
+  if (s.kbps) {
+    const log = path.join(dir, 'x264');
+    const vf = `${crop}scale=1280:826:flags=lanczos,${fade}`;
+    for (const pass of [1, 2])
+      ff(['-framerate', String(fps), '-i', path.join(dir, 'f_%04d.jpg'), '-vf', vf, '-c:v', 'libx264', '-preset', 'veryslow', '-tune', 'film', '-x264-params', 'deblock=-1,-1:aq-mode=3', '-b:v', `${s.kbps}k`, '-maxrate', `${Math.round(s.kbps * 1.7)}k`, '-bufsize', `${s.kbps * 2}k`, '-pass', String(pass), '-passlogfile', log, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', '-f', 'mp4', pass === 1 ? (process.platform === 'win32' ? 'NUL' : '/dev/null') : mp4]);
+    console.log(`  two-pass ${s.kbps} kbps: ${(statSync(mp4).size / 1000).toFixed(0)} kB`);
+  }
   const cap = s.maxBytes ?? MAX_BYTES;
   const first = s.crf ?? 23;
-  for (const crf of [first, first + 2, first + 4, first + 6, first + 9, first + 12, first + 15]) {
+  for (const crf of s.kbps ? [] : [first, first + 2, first + 4, first + 6, first + 9, first + 12, first + 15]) {
     const tune = s.dpr > 1 ? ['-tune', 'film', '-x264-params', 'deblock=-1,-1'] : ['-tune', 'animation'];
     const pre = s.dpr > 1 ? 'veryslow' : 'slow';
     ff(['-framerate', String(fps), '-i', path.join(dir, 'f_%04d.jpg'), '-vf', `${crop}scale=1280:826:flags=lanczos,${fade}`, '-c:v', 'libx264', '-preset', pre, ...tune, '-crf', String(crf), '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', mp4]);
