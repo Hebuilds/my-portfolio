@@ -517,6 +517,28 @@
   min-height: 4.4em;
   font-size: clamp(16px, 1.4vw, 19px);
 }
+.feat__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 20px;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.feat__more i {
+  font-style: normal;
+  transition: transform 0.45s var(--ease-back);
+}
+@media (hover: hover) {
+  .feat__more:hover i {
+    transform: translateX(8px);
+  }
+}
 .feat__picker {
   display: flex;
   justify-content: center;
@@ -810,6 +832,170 @@
   .label,
   .feat__thumb,
   .feat__visit {
+    transition: none;
+  }
+}
+
+/* ---------- Questions (and client words, once there are some) ---------- */
+.faq {
+  padding-top: clamp(70px, 10vw, 150px);
+  padding-bottom: clamp(110px, 16vw, 230px);
+}
+.faq__wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+.faq__title {
+  margin-bottom: clamp(24px, 4vw, 50px);
+  color: var(--lime);
+  font-size: clamp(76px, 15vw, 210px);
+  text-align: center;
+}
+.qa {
+  border-top: 2px solid rgba(244, 245, 241, 0.18);
+}
+.qa:last-child {
+  border-bottom: 2px solid rgba(244, 245, 241, 0.18);
+}
+.qa summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 64px;
+  padding: 18px 0;
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1;
+  text-transform: uppercase;
+}
+.qa summary::-webkit-details-marker {
+  display: none;
+}
+/* a lime button with a plus that turns into a cross */
+.qa summary i {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--lime);
+  transition: transform 0.45s var(--ease-back);
+}
+.qa summary i::before,
+.qa summary i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 3px;
+  margin: -1.5px 0 0 -9px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+.qa summary i::after {
+  transform: rotate(90deg);
+}
+.qa[open] summary i {
+  transform: rotate(135deg);
+}
+@media (hover: hover) {
+  .qa summary:hover {
+    color: var(--lime);
+  }
+}
+.qa summary:focus-visible {
+  outline: 3px solid var(--lime);
+  outline-offset: 4px;
+}
+.qa p {
+  max-width: 40em;
+  padding: 0 60px 26px 0;
+  color: rgba(244, 245, 241, 0.86);
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.faq__more {
+  margin-top: clamp(26px, 4vw, 44px);
+  text-align: center;
+  rotate: -2deg;
+}
+.faq__more a {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.kind {
+  max-width: 1180px;
+  margin: 0 auto clamp(80px, 12vw, 170px);
+}
+.kind__title {
+  margin-bottom: clamp(30px, 5vw, 64px);
+  color: var(--lime);
+  font-size: clamp(64px, 11vw, 160px);
+  text-align: center;
+}
+.kind__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: clamp(26px, 4vw, 50px);
+}
+/* each quote is a paper card, taped down a little crooked */
+.kind__card {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: 22px;
+  padding: clamp(26px, 3vw, 38px);
+  border-radius: var(--sq);
+  background: var(--paper);
+  color: var(--ink);
+  rotate: var(--r, 0deg);
+}
+.kind__card .tape {
+  left: 50%;
+  top: -14px;
+  translate: -50% 0;
+  rotate: -4deg;
+}
+.kind__card blockquote {
+  font-size: clamp(18px, 1.6vw, 21px);
+  line-height: 1.35;
+}
+.kind__card figcaption {
+  display: grid;
+  gap: 2px;
+}
+.kind__card figcaption b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  text-transform: uppercase;
+}
+.kind__card figcaption span {
+  font-size: 14px;
+  opacity: 0.75;
+}
+.kind__card figcaption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .qa p {
+    padding-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qa summary i {
     transition: none;
   }
 }

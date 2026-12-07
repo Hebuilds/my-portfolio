@@ -42,10 +42,13 @@ if (grid) {
           ${videoFrame(esc(p.image), esc(p.video), `${esc(p.title)}: a recording of the site`)}
         </div>
         <div class="wtile__body">
-          <h2 class="wtile__title d">${esc(p.title)}</h2>
+          <h2 class="wtile__title d"><a href="/work/${esc(p.id)}/">${esc(p.title)}</a></h2>
           <p class="wtile__tags">${tags}</p>
           <p class="wtile__blurb">${esc(p.blurb)}</p>
-          ${go}
+          <div class="wtile__btns">
+            <a class="btn btn--line wtile__more" href="/work/${esc(p.id)}/">The story <i aria-hidden="true">→</i></a>
+            ${go}
+          </div>
         </div>
       </article>`;
     })

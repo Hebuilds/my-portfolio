@@ -58,6 +58,10 @@ export interface Project {
   stills: [string, string];
   /** shown on the home page (keep it to three); the rest appear on the All work page */
   featured?: boolean;
+  /** the project's own page (/work/<id>/): a few short paragraphs about it */
+  story: string[];
+  /** the project's own page: what was made, one short line each */
+  built: string[];
 }
 
 const media = (id: string) => ({
@@ -81,6 +85,11 @@ export const projects: Project[] = [
       'The home of the Intercultural Bridge Group in Kigali: programmes, stories and community, plus an art auction where people bid from their phones and follow the live finale.',
     link: 'https://ibgcbc.org',
     ...media('ibg'),
+    story: [
+      'The Intercultural Bridge Group brings people in Kigali together across cultures. Its website had two jobs: tell the group’s story, and help raise money for its work.',
+      'The public side carries the programmes, stories and community. Behind it is an auction room where people bid on artworks from their phones and follow the live finale as it happens.',
+    ],
+    built: ['Programme, story and community pages', 'An art auction you bid in from your phone', 'A live finale that updates as the bids come in', 'Donations', 'Designed for the phone first'],
     featured: true,
   },
   {
@@ -91,6 +100,11 @@ export const projects: Project[] = [
     blurb: 'A marketplace for Rwandan and African makers: browse by category, meet the artist behind each piece, commission your own, shipped worldwide.',
     link: 'https://iyawe-demo.vercel.app',
     ...media('iyawe'),
+    story: [
+      'Iyawe gathers work by Rwandan and African makers in one shop.',
+      'Every piece leads back to the artist who made it, so buyers meet the person as well as the object. Anyone who wants something of their own can commission it, and orders are shipped worldwide.',
+    ],
+    built: ['A catalogue to browse by category', 'A page for every artist', 'Commission requests', 'A shop for buyers anywhere in the world'],
     featured: true,
   },
   {
@@ -101,6 +115,11 @@ export const projects: Project[] = [
     blurb: 'A storefront for a Kigali fashion label: collections, prices in RWF, a cart, and a fitting room that shows a piece on you through your camera.',
     link: '',
     ...media('clothing'),
+    story: [
+      'A storefront for a fashion label in Kigali.',
+      'The collections are shown with prices in Rwandan francs and a cart. The fitting room uses the phone’s camera to show a piece on the shopper before they buy it.',
+    ],
+    built: ['Collections and product pages', 'Prices in RWF', 'A cart', 'A virtual fitting room through the camera'],
   },
   {
     id: 'ituze',
@@ -110,6 +129,11 @@ export const projects: Project[] = [
     blurb: 'Thirty-eight homes above Lake Kivu, sold through a single day on the hill: first light to night swim, drawn in as you scroll.',
     link: 'https://residence-eta.vercel.app',
     ...media('ituze'),
+    story: [
+      'Ituze Residence is thirty-eight homes on a hill above Lake Kivu.',
+      'Instead of a list of features, the site tells one day on the hill, from first light to a night swim, and draws each scene in as you scroll. A buyer feels the place before reading the details.',
+    ],
+    built: ['A scroll story from sunrise to night', 'Scenes that build as you scroll', 'One page made to sell one place', 'Designed for the phone first'],
     featured: true,
   },
   {
@@ -120,6 +144,11 @@ export const projects: Project[] = [
     blurb: 'A burger modelled in 3D that comes apart layer by layer as you scroll, each one with its own story and numbers.',
     link: 'https://noirgrid-burger.vercel.app',
     ...media('burger'),
+    story: [
+      'A product site where the product is the show.',
+      'The burger is modelled in 3D in Blender. As you scroll it comes apart layer by layer, and each layer gets its own story and numbers.',
+    ],
+    built: ['A 3D burger modelled in Blender', 'Layers that come apart as you scroll', 'A story and numbers for every layer'],
   },
   {
     id: 'noirgrid3d',
@@ -129,6 +158,11 @@ export const projects: Project[] = [
     blurb: 'A portrait rebuilt from hundreds of panels. Scroll and the head comes apart, and every part of it is a project.',
     link: 'https://noirgrid3d.vercel.app',
     ...media('noirgrid3d'),
+    story: [
+      'A Noirgrid studio site, made to show what 3D can do in a browser.',
+      'A portrait is rebuilt from hundreds of panels. Scroll and the head comes apart, and every part of it is a project.',
+    ],
+    built: ['A portrait made of hundreds of 3D panels', 'Motion driven by the scroll', 'Every part of the head leads to a project'],
   },
   {
     id: 'rwanda',
@@ -138,6 +172,11 @@ export const projects: Project[] = [
     blurb: 'The land of a thousand hills as a painting you scroll through, from the first sunrise into the valley.',
     link: 'https://noirgrid-rwanda.vercel.app',
     ...media('rwanda'),
+    story: [
+      'Rwanda, the land of a thousand hills, told as a painting you scroll through.',
+      'It starts with the first sunrise and moves down into the valley, one painted scene after another.',
+    ],
+    built: ['Painted scenes', 'A story that moves as you scroll'],
     // the recording opens on a nearly blank title card: show a painted frame first instead
     image: '/work/rwanda-c.jpg',
   },
@@ -163,3 +202,58 @@ export const extras: Record<string, { title: string; thumb: string }> = {
 };
 
 export const budgets = ['Under 500k RWF', '500k – 1.5M RWF', '1.5M – 4M RWF', 'Above 4M RWF', 'Not sure yet'];
+
+/**
+ * Questions and answers, shown near the end of the home page. Edit freely: the page is
+ * rebuilt from this list (by tools/pages.mjs, which runs before every build).
+ */
+export const faq: Array<{ q: string; a: string }> = [
+  {
+    q: 'How much does a website cost?',
+    a: 'It depends on what the site has to do: one page costs less than an online shop or a platform. Pick a budget in the booking form, from under 500k RWF to above 4M RWF, and I will tell you what fits it before anything starts.',
+  },
+  {
+    q: 'How long does it take?',
+    a: 'You get a date with the plan, before any work starts. A landing page is the quickest. Shops and platforms take longer, because there is more to build and test.',
+  },
+  {
+    q: 'What do I need to prepare?',
+    a: 'Your logo if you have one, the words you want on the site, and photos. Missing some of it? We work it out together.',
+  },
+  {
+    q: 'Can you take care of the domain and hosting?',
+    a: 'Yes. I can register your domain and put the site online, or use the domain and hosting you already have.',
+  },
+  {
+    q: 'Will my site work on phones?',
+    a: 'Yes. Most of your visitors arrive on a phone, so every site is designed for the phone first, then the laptop.',
+  },
+  {
+    q: 'Will people find my site on Google?',
+    a: 'Every site goes live ready for Google: page titles and descriptions, a sitemap, a preview picture for sharing, and the site added to Google Search Console.',
+  },
+  {
+    q: 'Do you work with clients outside Kigali?',
+    a: 'Yes. Everything can happen over WhatsApp and video calls, wherever you are.',
+  },
+  {
+    q: 'Can I change things after launch?',
+    a: 'Yes. Send the changes on WhatsApp and I make them. If you would like to edit some parts yourself, say so at the start and the site is built that way.',
+  },
+];
+
+export interface Review {
+  /** the client's own words, exactly as they gave them */
+  quote: string;
+  name: string;
+  /** e.g. "Founder, Iyawe Art Collection" */
+  role: string;
+  /** optional: the id of the project it is about, to link to its page */
+  project?: string;
+}
+
+/**
+ * What clients say. Only real words from real clients, with their permission. While this list
+ * is empty the section does not appear on the site at all.
+ */
+export const reviews: Review[] = [];

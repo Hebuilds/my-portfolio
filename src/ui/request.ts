@@ -48,6 +48,10 @@ export function initRequest() {
     .join('');
 
   const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const after = form.querySelector<HTMLElement>('[data-after]')!;
+  const again = form.querySelector<HTMLAnchorElement>('[data-again]')!;
+  const copy = form.querySelector<HTMLButtonElement>('[data-copy]')!;
+  let lastMessage = '';
   const waBtn = form.querySelector<HTMLButtonElement>('[data-send="whatsapp"]')!;
   const mailBtn = form.querySelector<HTMLButtonElement>('[data-send="email"]')!;
   const hasMail = !!site.web3formsKey;
@@ -79,6 +83,36 @@ export function initRequest() {
   // a service sticker opens the sheet with its kind of website already chosen
   window.addEventListener('book:pick', (e) => pick((e as CustomEvent<string>).detail));
 
+  // ---- what the visitor typed survives closing the sheet or reloading, until the tab closes ----
+  const KEEP = 'ng-brief';
+  const fields = ['type', 'name', 'contact', 'message', 'budget', 'deadline', 'links'];
+  const save = () => {
+    const d = new FormData(form);
+    const kept: Record<string, string> = {};
+    for (const k of fields) kept[k] = String(d.get(k) ?? '');
+    try {
+      sessionStorage.setItem(KEEP, JSON.stringify(kept));
+    } catch {
+      /* private browsing: nothing kept, nothing lost */
+    }
+  };
+  try {
+    const kept = JSON.parse(sessionStorage.getItem(KEEP) ?? 'null') as Record<string, string> | null;
+    if (kept)
+      for (const k of fields) {
+        const v = kept[k];
+        if (!v) continue;
+        const radio = form.querySelector<HTMLInputElement>(`input[type="radio"][name="${k}"][value="${CSS.escape(v)}"]`);
+        if (radio) radio.checked = true;
+        const box = form.querySelector<HTMLInputElement | HTMLTextAreaElement>(`input[type="text"][name="${k}"], textarea[name="${k}"]`);
+        if (box) box.value = v;
+      }
+  } catch {
+    /* nothing kept */
+  }
+  form.addEventListener('input', save);
+  form.addEventListener('change', save);
+
   const read = (): Brief => {
     const d = new FormData(form);
     const get = (k: string) => String(d.get(k) ?? '').trim();
@@ -96,12 +130,14 @@ export function initRequest() {
     const missing: Array<[string, HTMLElement | null]> = [];
     if (!b.type) missing.push(['the kind of website', types.querySelector('input')]);
     if (!b.name) missing.push(['your name', form.querySelector<HTMLElement>('[name="name"]')]);
-    if (!b.contact) missing.push(['a WhatsApp number or email', form.querySelector<HTMLElement>('[name="contact"]')]);
+    // a phone number (at least 9 digits) or an email address
+    const reachable = /@.+[.]/.test(b.contact) || (b.contact.match(/[0-9]/g) ?? []).length >= 9;
+    if (!reachable) missing.push([b.contact ? 'a full WhatsApp number or email' : 'a WhatsApp number or email', form.querySelector<HTMLElement>('[name="contact"]')]);
     if (!b.message) missing.push(['a few words about the project', form.querySelector<HTMLElement>('[name="message"]')]);
     types.classList.toggle('is-missing', !b.type);
     form.querySelectorAll<HTMLElement>('.rfield').forEach((f) => {
       const input = f.querySelector<HTMLInputElement | HTMLTextAreaElement>('input, textarea');
-      f.classList.toggle('is-missing', !!input?.required && !input.value.trim());
+      f.classList.toggle('is-missing', !!input?.required && (!input.value.trim() || (input.name === 'contact' && !reachable)));
     });
     if (!missing.length) return b;
     say(`Still needed: ${missing.map((m) => m[0]).join(', ')}.`, 'error');
@@ -116,6 +152,13 @@ export function initRequest() {
       form.querySelectorAll('.is-missing').forEach((f) => f.classList.remove('is-missing'));
       say('');
     }
+  });
+
+  copy.addEventListener('click', () => {
+    if (!lastMessage) return;
+    const done = (ok: boolean) => (copy.textContent = ok ? 'Copied' : 'Could not copy');
+    if (navigator.clipboard) navigator.clipboard.writeText(lastMessage).then(() => done(true), () => done(false));
+    else done(false);
   });
 
   const postEmail = async (b: Brief): Promise<boolean> => {
@@ -150,10 +193,14 @@ export function initRequest() {
 
     if (via === 'whatsapp') {
       // open first, inside the click, or pop-up blockers stop it
-      const url = whatsappLink(composeMessage(b));
+      lastMessage = composeMessage(b);
+      const url = whatsappLink(lastMessage);
       const win = window.open(url, '_blank');
       if (win) win.opener = null;
-      say('WhatsApp is opening with your message written out. Press send there and it reaches me.');
+      say('WhatsApp is opening with your message written out. Press send there and it reaches me. Did it not open? Use a button below.');
+      again.href = url;
+      copy.textContent = 'Copy the message';
+      after.hidden = false;
       form.classList.add('is-sent');
       if (hasMail) await postEmail(b).catch(() => false);
       // in-app browsers (Instagram, TikTok) block new tabs: open WhatsApp in this one instead

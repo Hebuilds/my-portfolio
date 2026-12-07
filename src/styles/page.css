@@ -1,0 +1,222 @@
+/* The pages written by tools/pages.mjs: a page per project, privacy, and 404. */
+
+/* ---------- Project title ---------- */
+.phero {
+  min-height: 70svh;
+}
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+}
+.crumbs a {
+  /* tall enough to tap */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crumbs span {
+  display: inline-flex;
+  align-items: center;
+}
+.phero__title {
+  max-width: 11ch;
+  font-size: clamp(64px, 14vw, 210px);
+  text-align: center;
+}
+.phero__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: clamp(10px, 1.6vw, 20px);
+}
+.phero__tags span {
+  padding: 8px 15px 7px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px rgba(11, 13, 18, 0.55);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ---------- The project ---------- */
+.pbody {
+  padding-top: clamp(110px, 18vw, 260px);
+  padding-bottom: clamp(70px, 10vw, 150px);
+}
+.pbody__media {
+  position: relative;
+  max-width: 1080px;
+  margin: 0 auto;
+  rotate: -1.2deg;
+}
+.pbody__media .vframe {
+  border-radius: var(--sq);
+}
+.pbody__media .tape {
+  z-index: 2;
+  left: 50%;
+  top: -14px;
+  translate: -50% 0;
+  rotate: 3deg;
+}
+.pbody__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 96px);
+  max-width: 1080px;
+  margin: clamp(56px, 8vw, 110px) auto 0;
+}
+.pbody__grid .eyebrow {
+  margin-bottom: 18px;
+  color: var(--lime);
+}
+.pbody__story p {
+  max-width: 34em;
+  color: rgba(244, 245, 241, 0.86);
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.pbody__story p + p {
+  margin-top: 1em;
+}
+.pbody__story p:first-of-type {
+  color: var(--paper);
+  font-size: clamp(20px, 2vw, 27px);
+  line-height: 1.3;
+}
+.pbody__built ul {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 30px;
+  list-style: none;
+}
+.pbody__built li {
+  position: relative;
+  padding-left: 30px;
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+/* a lime dot for each thing made */
+.pbody__built li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.42em;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--lime);
+}
+.pbody__quiet {
+  color: rgba(244, 245, 241, 0.7);
+}
+.pbody__stills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(18px, 4vw, 60px);
+  max-width: 1080px;
+  margin: clamp(60px, 9vw, 130px) auto 0;
+}
+.pbody__stills img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--sq);
+  rotate: 2deg;
+}
+.pbody__stills img:nth-child(2) {
+  rotate: -2.4deg;
+  margin-top: clamp(30px, 6vw, 90px);
+}
+
+/* ---------- Next project ---------- */
+.pnext {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  margin-top: clamp(80px, 12vw, 170px);
+  text-align: center;
+}
+.pnext__go {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--lime);
+}
+.pnext__name {
+  font-size: clamp(54px, 10vw, 150px);
+}
+.pnext__name i {
+  display: inline-block;
+  font-style: normal;
+  transition: transform 0.45s var(--ease-back);
+}
+@media (hover: hover) {
+  .pnext__go:hover .pnext__name i {
+    transform: translateX(14px);
+  }
+}
+.pnext__all {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: rgba(244, 245, 241, 0.8);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- Privacy ---------- */
+.prose {
+  max-width: 720px;
+  margin: 0 auto;
+}
+.prose h2 {
+  margin: 1.8em 0 0.5em;
+  color: var(--lime);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(30px, 3.6vw, 46px);
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p {
+  color: rgba(244, 245, 241, 0.88);
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.prose p + p {
+  margin-top: 0.9em;
+}
+.prose a {
+  color: var(--lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---------- 404 ---------- */
+.lost {
+  min-height: 100svh;
+}
+.lost__btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(16px, 2.4vw, 30px);
+}
+
+@media (max-width: 760px) {
+  .pbody__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pbody__media {
+    rotate: -0.8deg;
+  }
+}

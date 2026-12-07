@@ -4,3 +4,9 @@ dist
 *.local
 *.log
 .DS_Store
+
+# written by tools/pages.mjs from src/site.ts on every dev start and build
+/work/*/
+/privacy/
+/404.html
+/public/sitemap.xml

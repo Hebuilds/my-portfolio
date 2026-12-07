@@ -29,6 +29,7 @@ export function initFeatured() {
       <h3 class="feat__title d" data-title></h3>
       <p class="feat__tags" data-tags></p>
       <p class="feat__blurb" data-blurb></p>
+      <a class="feat__more" data-more>The story <i aria-hidden="true">→</i></a>
     </div>
     <div class="feat__picker" role="tablist" aria-label="Featured projects">
       <button class="feat__arrow" type="button" data-prev aria-label="Previous project">←</button>
@@ -72,6 +73,9 @@ export function initFeatured() {
       .map((t) => `<span>${esc(t.trim())}</span>`)
       .join('');
     q('[data-blurb]').textContent = p.blurb;
+    const more = q<HTMLAnchorElement>('[data-more]');
+    more.href = `/work/${p.id}/`;
+    more.setAttribute('aria-label', `The story of ${p.title}`);
     thumbs.forEach((t, k) => {
       t.classList.toggle('is-on', k === i);
       t.setAttribute('aria-selected', String(k === i));

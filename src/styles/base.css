@@ -573,6 +573,33 @@ main {
 .rform__status[data-kind='error']::before {
   content: '! ';
 }
+/* after sending: in case WhatsApp did not open, or the visitor would rather paste it somewhere */
+.rform__after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: -6px;
+}
+.rform__after[hidden] {
+  display: none;
+}
+.rform__after .btn {
+  min-height: 48px;
+  padding: 10px 20px;
+  font-size: 17px;
+}
+.rform__privacy {
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.78;
+}
+.rform__privacy a {
+  /* tall enough to tap */
+  display: inline-block;
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .rform__alt {
   font-size: 15px;
 }

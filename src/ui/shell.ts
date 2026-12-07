@@ -1,3 +1,4 @@
+import { inject } from '@vercel/analytics';
 import { env, esc } from '../core/env';
 import { lockScroll } from '../core/scroll';
 import { projects, services, site } from '../site';
@@ -35,7 +36,7 @@ const sheetHTML = `
         <legend><span class="rform__no">2</span>You and the project</legend>
         <div class="rform__grid">
           <label class="rfield"><span>Your name</span><input type="text" name="name" autocomplete="name" maxlength="80" required /></label>
-          <label class="rfield"><span>WhatsApp number or email</span><input type="text" name="contact" maxlength="120" required /></label>
+          <label class="rfield"><span>WhatsApp number or email</span><input type="text" name="contact" maxlength="120" autocomplete="tel" placeholder="e.g. 078 123 4567" required /></label>
           <label class="rfield rfield--wide"><span>Your message</span><textarea name="message" rows="3" maxlength="1500" placeholder="What the site is for and what it should do." required></textarea></label>
         </div>
       </fieldset>
@@ -54,6 +55,11 @@ const sheetHTML = `
         <button class="btn btn--line" type="submit" data-send="email" hidden>Send by email</button>
       </div>
       <p class="rform__status" data-status role="status" aria-live="polite"></p>
+      <div class="rform__after" data-after hidden>
+        <a class="btn btn--line" data-again href="#" target="_blank" rel="noopener">Open WhatsApp again</a>
+        <button class="btn btn--line" type="button" data-copy>Copy the message</button>
+      </div>
+      <p class="rform__privacy">Your details only go to me, inside the WhatsApp message you send. This site does not keep them. <a href="/privacy/">Privacy</a></p>
       <p class="rform__alt">Rather just talk? <a data-wa href="#">Message me on WhatsApp</a> · <span data-phone></span> <a data-mail href="#" hidden></a></p>
     </form>
     </div>
@@ -101,7 +107,7 @@ function footerHTML() {
   </div>
   <button class="shake" type="button" data-shake hidden><i aria-hidden="true"></i>Shake your phone</button>
   <div class="pit" data-pit>${pit}</div>
-  <p class="footer__legal">©2026 Noirgrid · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a></p>`;
+  <p class="footer__legal">©2026 Noirgrid · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a> · <a href="/privacy/">Privacy</a></p>`;
 }
 
 const STAR = '<svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z"/></svg>';
@@ -233,4 +239,6 @@ export function mountShell() {
   if (pit) initPit(pit);
   mountReview();
   if (env.touch) html.classList.add('is-touch');
+  // visitor statistics (Vercel Web Analytics: no cookies, anonymous totals). Only on the live site.
+  if (import.meta.env.PROD) inject();
 }
