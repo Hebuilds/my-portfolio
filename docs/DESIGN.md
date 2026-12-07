@@ -10,15 +10,22 @@ The first build followed lusion.co closely. Pass 3 replaced every borrowed signa
 
 | Instead of (Lusion) | Noirgrid does |
 |---|---|
-| A free-hand ribbon per section | **One grid line** (`src/scenes/gridline.ts`): enters from the right edge, runs straight on the 12-column grid, turns only at 90° or 45° with rounded elbows, leaves a `+` at each turn, cuts across the lime banner like the N's bar, rides the left margin with a **station** square at every section and left-column project (lime once passed), and ends at the form's *Send on WhatsApp* button, which answers when it arrives. Its tip, a lime arrowhead, follows the reader's eye line (62% down the screen). |
-| Big rounded corners | Square frames with one **cut corner** (`--cut`, read by the picture shader too). The hero frame instead carries the logo's two triangles in its corners: the frame *is* the N-mark. |
-| No structure on show | A **visible 12-column grid** (drawn by the canvas, so the water bends it), mono **kickers** as coordinates (`03 — Selected work`), **rulers** instead of tick rows, a desktop **crosshair** that snaps to grid lines. |
+| A free-hand ribbon per section | **One grid line** (`src/scenes/gridline.ts`): enters from the right edge, runs down the empty seventh column beside the intro, turns at a rounded elbow and cuts across the lime banner at 45° like the N's bar, coming to rest just below it. Its tip, a lime arrowhead, follows the reader's eye line (62% down the screen). (Pass 4: the left-margin run and its station squares were removed at Yves's request.) |
+| Big rounded corners everywhere | Pictures, cards and panels have soft corners (`--radius`, 14–22 px); **buttons and chips** keep one small 45° cut corner. |
+| No structure on show | A faint **12-column grid** behind the page (drawn by the canvas, so the water bends it), mono **kickers** (`03 — Selected work`) and **rulers** instead of tick rows. (Pass 4: the cursor crosshair was removed.) |
 | Card on the left that scales into a reel | The lime card sits **on the right** and grows **one column at a time**; the lime switches on in square cells along the diagonal. |
-| Two pills + dropdown menu | Header with a live `Kigali 13:54 · status` line, the lime request button, and the **N-mark menu button** that folds into an ×; a full-height panel menu cut in from the right. |
+| Two pills + dropdown menu | The lime request button and the **N-mark menu button** (folds into an ×). The menu is **full screen**: big numbered links on the left, a rounded preview of each section on the right, request/WhatsApp/Google Maps along the bottom. |
+| Generic preloader | **The N-mark loader** (`src/ui/loader.ts`): the bar draws, the triangles slot in, a counter follows real loading (fonts, 3D, shaders, first pictures), then the mark flies into the header logo and the paper wipes away at 45°. Short on repeat visits, 6 s cap. |
 | Letter-roll hovers, magnetic pills | Buttons: a fill sweeps through at 45°. Links: an underline draws and ends in a tick. Nothing follows the cursor except the crosshair and the water. |
 | Even two-column work grid | Asymmetric: lead project full width, then 7/5 and 5/7 spans with the narrow tile dropped; mono index numbers beside the titles. |
 | Smooth water | **Grid water**: the refraction moves in 14 px square cells. |
 | General Sans | Space Grotesk + Space Mono. |
+
+## 0b. Performance rules (pass 4)
+
+- The 3D wordmark always renders at full device pixel ratio (max 2) with 4× anti-aliasing (2× on phones). When frames run slow the site saves on the water first (cheaper solver → half rate → off), and only phones may lower the page resolution.
+- One project recording plays at a time: the tile most in view.
+- Nothing reads layout on mouse move.
 
 ## 1. Brand
 

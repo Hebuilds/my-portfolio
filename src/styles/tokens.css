@@ -58,7 +58,9 @@
   /* Corners: Noirgrid frames are square with one corner cut at 45°, like the N-mark */
   --cut: clamp(18px, 2.4vw, 36px);
   --cut-sm: 10px;
-  --radius-input: 2px;
+  --radius-input: 12px;
+  /* pictures, cards and panels: soft corners */
+  --radius: clamp(14px, 1.7vw, 22px);
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);

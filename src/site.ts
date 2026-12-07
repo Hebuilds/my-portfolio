@@ -8,8 +8,6 @@ export const site = {
   city: 'Kigali, Rwanda',
   /** where this site lives (also in the structured data at the top of index.html) */
   url: 'https://noirgrid.vercel.app',
-  /** the short line in the middle of the header, e.g. 'Booking January' */
-  status: 'Open for new projects',
 
   /** WhatsApp number in international format, digits only (no "+", no spaces). */
   whatsapp: '250789901219',

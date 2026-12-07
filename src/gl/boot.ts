@@ -12,9 +12,10 @@ const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySele
  * Everything WebGL. This module (and three.js with it) is downloaded after the
  * page is already readable and usable; it returns the per-frame draw call.
  */
-export async function boot(): Promise<(time: number, dt: number) => void> {
+export async function boot(progress: (p: number) => void = () => {}): Promise<{ frame: (time: number, dt: number) => void; start: () => void }> {
   performance.mark('ng:gl-start');
   const stage = new Stage($<HTMLCanvasElement>('#gl'));
+  progress(0.15);
 
   // ---- hero: the wordmark ----
   const hero = new Hero(stage, $('[data-gl="hero"]'));
@@ -38,8 +39,6 @@ export async function boot(): Promise<(time: number, dt: number) => void> {
   const tiles = new Tiles(stage);
   tiles.bindThumbs([...document.querySelectorAll<HTMLElement>('[data-gl="tile"]')]);
   const banner = tiles.bindBanner($('[data-gl="banner"]'));
-  // the lime banner switches on cell by cell instead of the liquid wipe
-  if (banner) banner.u.uCells.value = stage.W <= 860 ? 10 : 22;
   const lime = [banner, tiles.bindPanel($('[data-gl="panel"]'))];
   if (loop) loop.surfaces = lime.filter((v) => v !== null);
 
@@ -47,8 +46,10 @@ export async function boot(): Promise<(time: number, dt: number) => void> {
   const line = new GridLine(stage);
 
   performance.mark('ng:gl-built');
+  progress(0.4);
   await Promise.all([hero.warm(), loop?.warm()]);
   performance.mark('ng:gl-compiled');
+  progress(0.85);
 
   const frame = (time: number, dt: number) => {
     line.update(dt);
@@ -60,9 +61,9 @@ export async function boot(): Promise<(time: number, dt: number) => void> {
   frame(performance.now() / 1000, 1 / 60);
   document.documentElement.classList.add('gl-on');
   performance.mark('ng:gl-on');
-  hero.start();
   ScrollTrigger.refresh();
 
   if (import.meta.env.DEV) (window as unknown as Record<string, unknown>).__ng = { hero, loop, stage };
-  return frame;
+  progress(1);
+  return { frame, start: () => hero.start() };
 }

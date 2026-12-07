@@ -77,6 +77,9 @@ export class Tiles {
           vt = new VideoTexture(video);
           vt.colorSpace = SRGBColorSpace;
         }
+        // video frames reach the shader with their colours undecoded; the shader decodes them,
+        // otherwise every recording looks bleached
+        view.u.uRawSrgb.value = 1;
         if (view.u.uTex.value) view.setTexture(vt, video.videoWidth / video.videoHeight);
         else takeOver(vt, video.videoWidth / video.videoHeight);
       });

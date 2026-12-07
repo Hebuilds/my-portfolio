@@ -71,8 +71,10 @@ Every "Request this" row in the services list jumps to the form with that type s
 - `src/scenes/loop.ts` — the ring that leaves the wordmark and rides down the page
 - `src/scenes/tiles.ts` + `src/ui/work.ts` — project stills, recordings, the recent-work row, service hover cards
 - `tools/capture.mjs` — records the live sites (not part of the built site)
-- `src/scenes/gridline.ts` — the Noirgrid line: its route is built from the layout (the statement split, the lime banner, every `[data-station]` element, and the `[data-line-end]` button)
-- `src/core/grid.ts` + `src/ui/grid.ts` — the 12-column grid in pixels, and the crosshair
+- `src/scenes/gridline.ts` — the Noirgrid line: its route is built from the layout (the statement split and the lime banner)
+- `src/core/grid.ts` — the 12-column grid in pixels
+- `src/ui/loader.ts` — the N-mark loader (its styles are inline in `index.html` so it shows instantly)
+- `src/ui/chrome.ts` — the full-screen menu
 - `src/gl/fluid.ts` + `stage.ts` — the water under the cursor
 - `src/ui/request.ts` — the form
 - `src/styles/` — tokens (colours, type), base components, section layout

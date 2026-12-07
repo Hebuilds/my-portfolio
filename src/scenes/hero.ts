@@ -185,7 +185,7 @@ export class Hero {
 
   constructor(private stage: Stage, el: HTMLElement) {
     this.view = stage.addView(el);
-    this.rt = pictureRT(2, 2, env.msaa);
+    this.rt = pictureRT(2, 2, env.touch ? 2 : 4);
     this.view.setTexture(this.rt.texture, 2);
     this.view.u.uDistort.value = 0.02;
 
@@ -429,8 +429,9 @@ export class Hero {
 
   private resize() {
     const b = this.view.el.getBoundingClientRect();
-    const w = Math.max(2, Math.round(b.width * this.stage.dpr));
-    const h = Math.max(2, Math.round(b.height * this.stage.dpr));
+    // its own resolution: full pixel ratio, not lowered when frames run slow
+    const w = Math.max(2, Math.round(b.width * env.heroDpr));
+    const h = Math.max(2, Math.round(b.height * env.heroDpr));
     this.rt.setSize(w, h);
     const aspect = w / h;
     this.camera.aspect = aspect;

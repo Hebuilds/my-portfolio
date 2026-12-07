@@ -33,6 +33,8 @@ const FRAG = /* glsl */ `
   uniform float uRadius;
   uniform float uCut;
   uniform float uCells;
+  /** 1 when uTex arrives with its sRGB colours undecoded (video frames): decode them here */
+  uniform float uRawSrgb;
   uniform float uTexAspect;
   uniform float uMix;
   uniform float uReveal;
@@ -62,6 +64,9 @@ const FRAG = /* glsl */ `
     return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
   }
   float fbm(vec2 p) { return noise(p) * 0.6 + noise(p * 2.1 + 7.3) * 0.3 + noise(p * 4.3 + 1.7) * 0.1; }
+  vec3 srgbToLinear(vec3 c) {
+    return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+  }
   vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
 
   vec2 cover(vec2 uv) {
@@ -72,9 +77,9 @@ const FRAG = /* glsl */ `
 
   vec3 sampleRGB(sampler2D t, vec2 uv, vec2 off) {
     return vec3(
-      texture2D(t, uv - off * 1.35).r,
+      texture2D(t, uv - off * 1.12).r,
       texture2D(t, uv - off).g,
-      texture2D(t, uv - off * 0.65).b
+      texture2D(t, uv - off * 0.88).b
     );
   }
 
@@ -108,8 +113,7 @@ const FRAG = /* glsl */ `
     uv.y -= settle * 0.22 * (0.4 + n);
 
     // the fluid under the cursor drags the picture with it
-    vec2 fq = (floor(gl_FragCoord.xy / uCellPx) + 0.5) * uCellPx;
-    vec2 vel = texture2D(uFluid, fq / uScreen).xy * uFluidTexel;
+    vec2 vel = texture2D(uFluid, gl_FragCoord.xy / uScreen).xy * uFluidTexel;
     vec2 off = vel * uDistort;
 
     vec3 col = sampleRGB(uTex, uv, off);
@@ -121,6 +125,7 @@ const FRAG = /* glsl */ `
       vec3 b = sampleRGB(uTex2, uv - push * (1.0 - uMix), off);
       col = mix(a, b, m);
     }
+    if (uRawSrgb > 0.5) col = srgbToLinear(col);
     if (uTone > 0.5) col = aces(col);
 
     if (uDuo > 0.0) {
@@ -179,6 +184,7 @@ export class View {
         uRadius: { value: 0 },
         uCut: { value: 0 },
         uCells: { value: 0 },
+        uRawSrgb: { value: 0 },
         uTexAspect: { value: 1.5 },
         uMix: { value: 0 },
         uReveal: { value: 1 },

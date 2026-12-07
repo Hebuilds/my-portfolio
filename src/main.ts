@@ -8,10 +8,10 @@ import { env, smooth } from './core/env';
 import { tickPointer } from './core/pointer';
 import { initScroll, lenis } from './core/scroll';
 import { initTheme } from './core/theme';
-import { initMenu, initStatus } from './ui/chrome';
+import { initMenu } from './ui/chrome';
 import { expandFromSlot } from './ui/expand';
 import { initRequest } from './ui/request';
-import { initCrosshair } from './ui/grid';
+import { Loader } from './ui/loader';
 import { initReveal, playReveal } from './ui/text';
 import { buildWork, drawPlaceholders, initPeek, initVideos } from './ui/work';
 
@@ -40,8 +40,6 @@ function boot() {
   initTheme();
   initScroll();
   initMenu();
-  initStatus();
-  initCrosshair();
   initRequest();
   initVideos();
   initPeek();
@@ -60,6 +58,7 @@ function boot() {
   // ---- the request banner grows out of the small card beside the intro ----
   const frame = $('.banner__frame');
   const label = $('.banner__label');
+  const ruler = $('.banner .ruler');
   expandFromSlot({
     frame,
     slot: $('[data-slot="banner"]'),
@@ -67,11 +66,11 @@ function boot() {
     start: 'center 64%',
     endTrigger: $('.banner__wrap'),
     end: 'top 13%',
-    // it grows a grid column at a time
-    snap: 8,
     onProgress: (p) => {
-      label.style.opacity = String(smooth(0.78, 1, p));
+      label.style.opacity = String(smooth(0.72, 1, p));
       label.style.pointerEvents = p > 0.9 ? 'auto' : 'none';
+      // the ruler above steps aside while the banner grows over it
+      ruler.style.opacity = String(1 - smooth(0.02, 0.25, p) * (1 - smooth(0.97, 1, p)));
     },
   });
 
@@ -83,32 +82,66 @@ function boot() {
   ScrollTrigger.create({ trigger: '.hero__cta', start: 'bottom top', end: 'max', onToggle: (s) => ((pastHero = s.isActive), syncFab()) });
   ScrollTrigger.create({ trigger: '.request', start: 'top 70%', end: 'max', onToggle: (s) => ((atForm = s.isActive), syncFab()) });
 
-  // ---- text arrives as soon as the font has ----
-  const fonts = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]);
+  // ---- the loader: the page is shown once fonts, 3D and the first pictures are ready ----
+  const loader = new Loader();
+  lenis.stop();
+  loader.set(0.06);
+  let glStart: (() => void) | null = null;
+  let revealed = false;
+  loader.ready.then(() =>
+    loader.out(() => {
+      revealed = true;
+      lenis.start();
+      playReveal('.hero [data-reveal]');
+      ScrollTrigger.refresh();
+      // the wordmark assembles as the loader leaves
+      glStart?.();
+    }),
+  );
+
+  const fonts = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
   fonts.then(() => {
     drawPlaceholders();
     initReveal();
-    playReveal('.hero [data-reveal]');
     document.documentElement.classList.add('is-ready');
     ScrollTrigger.refresh();
+    loader.set(0.3);
     loadGL();
   });
 
-  // ---- 3D: fetched after the page is up, skipped when the visitor is saving data ----
+  /** the pictures in the first screen, decoded, so they don't pop in after the loader */
+  const firstPictures = () =>
+    Promise.all(
+      [...document.querySelectorAll<HTMLImageElement>('.recent img, .hero img')]
+        .filter((i) => i.getBoundingClientRect().top < window.innerHeight * 1.5)
+        .map((i) => (i.loading = 'eager', i.decode().catch(() => undefined))),
+    );
+
+  // ---- 3D: skipped when the visitor is saving data ----
   const loadGL = () => {
     // `?static` in the address shows the page exactly as it is without 3D (for checking the fallback)
-    if (env.saveData || new URLSearchParams(location.search).has('static')) return void document.documentElement.classList.add('no-gl');
+    if (env.saveData || new URLSearchParams(location.search).has('static')) {
+      document.documentElement.classList.add('no-gl');
+      void firstPictures().then(() => loader.set(1));
+      return;
+    }
     const go = async () => {
       try {
         const { boot: bootGL } = await import('./gl/boot');
-        glFrame = await bootGL();
+        loader.set(0.45);
+        const gl = await bootGL((p) => loader.set(0.45 + p * 0.45));
+        glFrame = gl.frame;
+        glStart = gl.start;
+        // the loader ran out of patience before the 3D was ready: start it now
+        if (revealed) gl.start();
       } catch (err) {
         console.warn('3D unavailable, showing the static layout.', err);
         document.documentElement.classList.add('no-gl');
       }
+      await firstPictures();
+      loader.set(1);
     };
-    if ('requestIdleCallback' in window) requestIdleCallback(() => void go(), { timeout: 600 });
-    else setTimeout(go, 120);
+    void go();
   };
 }
 

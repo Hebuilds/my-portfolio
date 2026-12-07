@@ -25,7 +25,7 @@ export function buildWork() {
           : `<canvas aria-hidden="true"></canvas>`;
         const inner = `
           <div class="work__thumb" data-gl="tile">${media}${p.video ? '<button class="work__play" type="button" hidden>Play preview</button>' : ''}</div>
-          <div class="work__line" data-station>
+          <div class="work__line">
             <span class="work__no">${String(i + 1).padStart(2, '0')}</span>
             <h3 class="work__title"><span class="work__arrow" aria-hidden="true">${p.link ? '↗' : '→'}</span><span>${esc(p.title)}</span></h3>
             <p class="work__tags"><span>${esc(p.tags)}</span><span>${esc(p.year)}</span></p>
@@ -120,21 +120,36 @@ export function initVideos() {
         e.preventDefault();
         e.stopPropagation();
         btn.hidden = true;
+        thumbs.forEach((o) => delete o.dataset.wanted);
         t.dataset.wanted = '1';
-        start(v);
+        pick();
       });
     }
   });
+  // Only one recording plays at a time — the tile most in view. Decoding and uploading
+  // several videos at once is what made hovering and scrolling stutter.
+  const seen = new Map<HTMLElement, number>();
+  const pick = () => {
+    let best: HTMLElement | null = null;
+    let most = 0.3;
+    seen.forEach((r, t) => {
+      if ((auto || t.dataset.wanted) && r > most) {
+        most = r;
+        best = t;
+      }
+    });
+    thumbs.forEach((t) => {
+      const v = t.querySelector('video')!;
+      if (t === best) start(v);
+      else if (!v.paused) v.pause();
+    });
+  };
   const io = new IntersectionObserver(
     (entries) => {
-      for (const e of entries) {
-        const t = e.target as HTMLElement;
-        const v = t.querySelector('video')!;
-        if (e.isIntersecting && (auto || t.dataset.wanted)) start(v);
-        else if (!v.paused) v.pause();
-      }
+      for (const e of entries) seen.set(e.target as HTMLElement, e.isIntersecting ? e.intersectionRatio : 0);
+      pick();
     },
-    { threshold: 0.3 },
+    { threshold: [0, 0.3, 0.5, 0.7, 0.9, 1] },
   );
   thumbs.forEach((t) => io.observe(t));
 }

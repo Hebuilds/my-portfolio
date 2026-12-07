@@ -32,17 +32,17 @@ const COMPOSITE_FRAG = /* glsl */ `
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
   void main() {
-    // the water moves the page in square cells, like nudging the grid
-    vec2 q = (floor(vUv / uCell) + 0.5) * uCell;
+    // smooth water: the page is seen through it, no blocks
+    vec2 q = vUv;
     vec2 v = texture2D(uFluid, q).xy * uFluidTexel;
     float m = length(v);
     vec2 off = v * 0.026 * uAmount;
 
     // refraction with a little dispersion: the scene seen through moving water
     vec3 col = vec3(
-      texture2D(uScene, vUv - off * 1.3).r,
+      texture2D(uScene, vUv - off * 1.08).r,
       texture2D(uScene, vUv - off).g,
-      texture2D(uScene, vUv - off * 0.7).b
+      texture2D(uScene, vUv - off * 0.92).b
     );
 
     // surface: treat speed as height and light its slope
@@ -118,6 +118,11 @@ export class Stage {
   private gridLines: Mesh<PlaneGeometry, ShaderMaterial>;
   private late: Array<(t: number, dt: number) => void> = [];
   private frameAvg = 16;
+  /** how many saving steps have been taken (see render) */
+  private saving = 0;
+  private halfWater = false;
+  private noWater = false;
+  private tick = 0;
   private slowFrames = 0;
 
   constructor(canvas: HTMLCanvasElement) {
@@ -292,14 +297,25 @@ export class Stage {
   }
 
   render(t: number, dt: number) {
-    // adapt resolution if this machine can't hold frame rate
+    // If this machine can't hold the frame rate, save where it shows least, one step at a time:
+    // a cheaper water solver, then water every other frame, then no water refraction at all.
+    // The page and the 3D wordmark stay at full resolution on computers; only phones may
+    // lower the page resolution, and never below 1 pixel per CSS pixel.
     this.frameAvg += (dt * 1000 - this.frameAvg) * 0.05;
-    if (this.frameAvg > 24) {
-      if (++this.slowFrames > (env.touch ? 45 : 90) && env.dprScale > 0.62) {
-        env.dprScale *= 0.85;
+    if (this.frameAvg > 22) {
+      if (++this.slowFrames > (env.touch ? 40 : 75)) {
         this.slowFrames = 0;
         this.frameAvg = 16;
-        this.resize();
+        if (this.saving === 0) {
+          this.fluid.iters = Math.min(this.fluid.iters, 5);
+          this.fluid.swirl = false;
+        } else if (this.saving === 1) this.halfWater = true;
+        else if (!env.touch) this.noWater = true;
+        else if (env.dpr > 1.01) {
+          env.dprScale = Math.max(1 / Math.min(window.devicePixelRatio || 1, env.dprCap), env.dprScale * 0.85);
+          this.resize();
+        }
+        this.saving++;
       }
     } else this.slowFrames = 0;
 
@@ -307,8 +323,9 @@ export class Stage {
     // touch it has settled, and both the simulation and the refraction pass are skipped
     this.calm += dt;
     this.feedFluid();
-    const wet = this.fluid.enabled && this.calm < 3.5;
-    if (wet) this.fluid.step(Math.min(dt, 1 / 30));
+    const wet = this.fluid.enabled && !this.noWater && this.calm < 3.5;
+    this.tick++;
+    if (wet && (!this.halfWater || this.tick % 2 === 0)) this.fluid.step(Math.min(this.halfWater ? dt * 2 : dt, 1 / 30));
     this.shared.uFluid.value = this.fluid.texture;
 
     for (const v of this.views) {

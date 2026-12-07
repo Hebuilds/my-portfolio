@@ -176,42 +176,28 @@ export class GridLine {
     const title = q('.statement__title');
     const split = q('.split');
     const banner = q('.banner__wrap');
-    const form = q('.rform');
-    this.end = q('[data-line-end]');
-    if (!title || !split || !banner || !form || !this.end) return;
+    if (!title || !split || !banner) return;
     const small = W <= 860;
     this.half = clamp(W * 0.0034, 2.6, 4.6);
     const R = small ? 18 : 34; // elbow radius
-    // the line rides down the left margin (on phones, just outside the request panel's edge)
-    const margin = small ? Math.min(g.gutter / 2, 6.5) : g.gutter / 2;
     const bTop = pageTop(banner);
+    const bH = banner.offsetHeight;
 
-    // ---- waypoints ----
+    // ---- waypoints: in from the right edge, down the empty seventh column, then one 45° cut
+    //      across the lime banner (the bar of the N), coming to rest just below it ----
     const way: P[] = [];
     if (!small) {
-      // in from the right between the title and the text, down the empty seventh column…
       const y0 = pageTop(split) - Math.max(28, g.gap * 1.6);
       const c7 = (g.x(6) + g.x(7)) / 2;
       way.push([W + 40, y0], [c7, y0], [c7, bTop - 60]);
+      const d = Math.min(c7 - g.gutter, bH + 120);
+      way.push([c7 - d, bTop - 60 + d]);
     } else {
-      way.push([W + 40, bTop - 36], [W - g.gutter * 2, bTop - 36]);
+      const x0 = W - g.gutter * 2;
+      way.push([W + 40, bTop - 36], [x0, bTop - 36]);
+      const d = Math.min(x0 - g.gutter, bH + 72);
+      way.push([x0 - d, bTop - 36 + d]);
     }
-    // …then a 45° cut across the lime banner, like the bar of the N, into the left margin
-    const stations = [...document.querySelectorAll<HTMLElement>('[data-station]')]
-      .map((el) => {
-        const y = pageTop(el) + Math.min(el.offsetHeight, 40) / 2;
-        return { y, el };
-      })
-      // a project gets a stop only if it sits against the margin the line runs down
-      .filter((s) => s.y > bTop + 40 && (!s.el.closest('.work__item') || pageLeft(s.el.closest<HTMLElement>('.work__item')!) <= g.gutter + 4))
-      .sort((a, b) => a.y - b.y);
-    const endY = pageTop(this.end) + this.end.offsetHeight / 2;
-    const endX = pageLeft(form);
-    this.endY = endY;
-    this.maxScroll = Math.max(0, document.documentElement.scrollHeight - this.stage.H);
-    const firstY = stations.length ? stations[0].y - 80 : endY - 200;
-    way.push([margin, Math.max(firstY, way[way.length - 1][1] + 10)]);
-    way.push([margin, endY], [endX, endY]);
 
     const corners = route(way);
 
@@ -324,13 +310,6 @@ export class GridLine {
       quad(c[0], c[1], arm, 0.75, s, 0);
       quad(c[0], c[1], 0.75, arm, s, 0);
     }
-    const st = this.half + (small ? 3 : 4);
-    for (const s of stations) {
-      if (s.y > endY) continue;
-      const at = lenAt(margin, s.y);
-      quad(margin, s.y, st, st, at, 1);
-      quad(margin, s.y, st - 2, st - 2, at, 2);
-    }
     const mg = this.marks.geometry;
     mg.setAttribute('position', new Float32BufferAttribute(mp, 3));
     mg.setAttribute('aLen', new Float32BufferAttribute(ml, 1));
@@ -359,15 +338,8 @@ export class GridLine {
 
   /** How far along the path the reader has got: where the path crosses the eye line. */
   private target() {
-    const S = scrollY();
-    let read = S + this.stage.H * 0.62;
-    // the send button sits low on the last screen: over the final stretch of scrolling the eye line
-    // slides down so the line still arrives when the page can't scroll any further
-    const short = this.endY + 2 - (this.maxScroll + this.stage.H * 0.62);
-    if (short > 0) {
-      const t = clamp((S - (this.maxScroll - this.stage.H * 0.7)) / (this.stage.H * 0.7));
-      read += short * t * t * (3 - 2 * t);
-    }
+
+    const read = scrollY() + this.stage.H * 0.62;
     const ym = this.ymax;
     if (!ym.length || read < ym[0]) return 0;
     let lo = 0;
@@ -393,7 +365,7 @@ export class GridLine {
     const head = this.shown;
     const on = head > 0.5;
     this.line.visible = this.marks.visible = true;
-    this.head.visible = on && head < this.total - 1;
+    this.head.visible = on;
     this.line.material.uniforms.uHead.value = head;
     this.marks.material.uniforms.uHead.value = head;
     const y = this.stage.H / 2 + scrollY();
@@ -419,11 +391,5 @@ export class GridLine {
       this.head.rotation.z = ang;
     }
 
-    // the line has arrived: the send button answers
-    const reached = head >= this.total - 1;
-    if (reached !== this.reached && this.end) {
-      this.reached = reached;
-      this.end.classList.toggle('is-reached', reached);
-    }
   }
 }

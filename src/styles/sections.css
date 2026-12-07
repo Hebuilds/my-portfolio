@@ -34,9 +34,7 @@ section {
 .hero__cta .pill {
   justify-content: space-between;
 }
-/* The hero frame is the N-mark: the wordmark sits inside, the logo's two triangles hold its corners */
 .hero__frame {
-  --cut: 0px;
   position: relative;
   flex: 1 1 auto;
   min-height: 44svh;
@@ -48,24 +46,6 @@ section {
 }
 .gl-on .hero__frame {
   background: transparent;
-}
-.hero__tri {
-  position: absolute;
-  width: clamp(26px, 3.6vw, 52px);
-  height: clamp(26px, 3.6vw, 52px);
-  pointer-events: none;
-}
-.hero__tri--a {
-  left: 0;
-  bottom: 0;
-  background: #0b0d12;
-  clip-path: polygon(0 0, 100% 100%, 0 100%);
-}
-.hero__tri--b {
-  right: 0;
-  top: 0;
-  background: var(--lime);
-  clip-path: polygon(0 0, 100% 0, 100% 100%);
 }
 /* stands in for the 3D wordmark until it arrives (and stays if it never does) */
 .hero__mark {
@@ -104,7 +84,7 @@ section {
   min-height: 40px;
   padding: 4px 14px 4px 4px;
   background: var(--card);
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  border-radius: 999px;
   font-size: var(--text-body-sm);
   font-weight: 500;
   white-space: nowrap;
@@ -113,6 +93,7 @@ section {
 .recent__item img {
   width: 32px;
   height: 32px;
+  border-radius: 50%;
   object-fit: cover;
 }
 @media (hover: hover) {
@@ -477,6 +458,7 @@ section {
 .service__eg img {
   width: 44px;
   height: 28px;
+  border-radius: 6px;
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--line);
 }
@@ -517,8 +499,8 @@ section {
   width: 100%;
   aspect-ratio: 1.55 / 1;
   object-fit: cover;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-  filter: drop-shadow(0 18px 30px rgba(11, 13, 18, 0.22));
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(11, 13, 18, 0.22);
 }
 .peek img + img {
   position: absolute;
@@ -540,7 +522,7 @@ section {
 .process__steps li {
   grid-column: span 4;
   background: var(--card);
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  border-radius: var(--radius);
   padding: clamp(22px, 2.4vw, 34px);
   display: grid;
   align-content: start;
@@ -641,7 +623,7 @@ section {
   grid-column: 6 / -1;
   background: var(--card);
   color: var(--ink);
-  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  border-radius: calc(var(--radius) - 4px);
   padding: clamp(20px, 2.8vw, 40px);
   display: grid;
   gap: clamp(26px, 2.8vw, 38px);
@@ -1017,7 +999,7 @@ section {
   margin-top: 8px;
   padding: 16px 18px;
   background: var(--card);
-  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+  border-radius: var(--radius);
   max-width: 440px;
 }
 .gbp__g {

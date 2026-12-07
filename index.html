@@ -49,10 +49,56 @@
         try {
           if (localStorage.getItem('ng-invert')) h.dataset.theme = 'invert';
         } catch (e) {}
+        h.classList.add('is-loading');
       })();
     </script>
+    <style>
+      /* The loader is styled here, in the page itself, so it is on screen before anything else loads */
+      .is-loading, .is-loading body { overflow: hidden; }
+      .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; --wipe: 0%; --p: 0; }
+      .is-loading .loader { pointer-events: auto; }
+      .loader__paper { position: absolute; inset: 0; background: #f4f5f1;
+        -webkit-mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%));
+        mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%)); }
+      [data-theme='invert'] .loader__paper { background: #0b0d12; }
+      .loader__mark { position: relative; width: clamp(84px, 11vw, 128px); height: auto; overflow: visible; will-change: transform; }
+      .loader__mark * { transform-box: fill-box; transform-origin: center; }
+      .loader__bar { fill: none; stroke: #0b0d12; stroke-width: 22; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+        animation: ng-draw 0.8s cubic-bezier(0.65, 0, 0.2, 1) 0.15s forwards; }
+      [data-theme='invert'] .loader__bar { stroke: #f4f5f1; }
+      .loader__t1, .loader__t2 { stroke-width: 7; stroke-linejoin: round; opacity: 0; }
+      .loader__t1 { fill: #0b0d12; stroke: #0b0d12; transform: translate(-16px, 16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
+      [data-theme='invert'] .loader__t1 { fill: #f4f5f1; stroke: #f4f5f1; }
+      .loader__t2 { fill: #a6d800; stroke: #a6d800; transform: translate(16px, -16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards; }
+      .loader.is-quick .loader__bar { animation-duration: 0.35s; animation-delay: 0s; }
+      .loader.is-quick .loader__t1 { animation-duration: 0.35s; animation-delay: 0.15s; }
+      .loader.is-quick .loader__t2 { animation-duration: 0.35s; animation-delay: 0.25s; }
+      .loader__meta { position: absolute; left: 50%; top: calc(50% + clamp(70px, 8vw, 96px)); transform: translateX(-50%);
+        width: clamp(120px, 14vw, 170px); display: grid; gap: 10px; justify-items: center;
+        font: 400 12px/1 'Space Mono', ui-monospace, monospace; letter-spacing: 0.04em; color: #0b0d12; }
+      [data-theme='invert'] .loader__meta { color: #f4f5f1; }
+      .loader__track { width: 100%; height: 2px; background: rgba(11, 13, 18, 0.12); overflow: hidden; }
+      .loader__track::after { content: ''; display: block; height: 100%; background: #a6d800; transform-origin: left; transform: scaleX(var(--p)); }
+      .logo-hidden .header__logo { opacity: 0; }
+      @keyframes ng-draw { to { stroke-dashoffset: 0; } }
+      @keyframes ng-in { to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .loader__bar, .loader__t1, .loader__t2 { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
+      }
+    </style>
   </head>
   <body>
+    <!-- Loader: the N-mark assembles while the page gets ready -->
+    <div class="loader" aria-hidden="true">
+      <div class="loader__paper"></div>
+      <svg class="loader__mark" viewBox="0 0 100 100">
+        <line class="loader__bar" x1="22" y1="16" x2="78" y2="84" pathLength="1" />
+        <path class="loader__t1" d="M8 66 L8 92 L32 92 Z" />
+        <path class="loader__t2" d="M67 8 L93 8 L93 34 Z" />
+      </svg>
+      <div class="loader__meta"><span data-loader-count>000</span><i class="loader__track"></i></div>
+    </div>
+
     <canvas id="gl" aria-hidden="true"></canvas>
 
     <!-- The grid, drawn behind everything (the canvas draws it when 3D is on) -->
@@ -65,7 +111,6 @@
         <img class="logo logo--light" src="/brand/01_noirgrid_light_horizontal.png" alt="Noirgrid" width="3000" height="750" />
         <img class="logo logo--dark" src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
       </a>
-      <p class="header__status" aria-label="Studio status"><i aria-hidden="true"></i><span>Kigali <time data-clock>--:--</time></span><span data-studio-status></span></p>
       <div class="header__actions">
         <button class="invert" type="button" data-invert aria-pressed="false" aria-label="Invert colours" title="Invert colours">
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" /></svg>
@@ -84,19 +129,27 @@
       </div>
     </header>
 
-    <!-- Menu: a panel from the right -->
-    <div class="menu-scrim" data-menu-close></div>
+    <!-- Menu: full screen. Big numbered links on the left, a preview of each on the right -->
     <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
       <ul class="menu__links">
-        <li><a href="#work" data-scroll-to="#work"><small>03</small>Work</a></li>
-        <li><a href="#services" data-scroll-to="#services"><small>04</small>Services</a></li>
-        <li><a href="#process" data-scroll-to="#process"><small>05</small>How it works</a></li>
-        <li><a href="#about" data-scroll-to="#about"><small>02</small>About</a></li>
+        <li><a href="#work" data-scroll-to="#work" data-preview="work" style="--i:1"><small>01</small><span>Work</span><em>Seven live sites</em></a></li>
+        <li><a href="#services" data-scroll-to="#services" data-preview="services" style="--i:2"><small>02</small><span>Services</span><em>Shops, platforms, portfolios</em></a></li>
+        <li><a href="#process" data-scroll-to="#process" data-preview="process" style="--i:3"><small>03</small><span>How it works</span><em>Write, plan, build</em></a></li>
+        <li><a href="#about" data-scroll-to="#about" data-preview="about" style="--i:4"><small>04</small><span>About</span><em>Design and code, one desk</em></a></li>
+        <li><a href="#request" data-scroll-to="#request" data-preview="request" style="--i:5"><small>05</small><span>Request a website</span><em>Two minutes, then WhatsApp</em></a></li>
       </ul>
-      <a class="pill pill--lime pill--xl menu__cta" href="#request" data-scroll-to="#request">
-        <span>Request a website</span><i class="pill__dot"></i>
-      </a>
+      <figure class="menu__preview" aria-hidden="true">
+        <img data-preview-img="work" data-src="/work/ibg.jpg" alt="" class="is-on" />
+        <img data-preview-img="services" data-src="/work/clothing.jpg" alt="" />
+        <img data-preview-img="process" data-src="/work/ituze.jpg" alt="" />
+        <img data-preview-img="about" data-src="/work/noirgrid3d.jpg" alt="" />
+        <div data-preview-img="request" class="menu__preview-lime">
+          <svg viewBox="0 0 100 100"><line x1="22" y1="16" x2="78" y2="84" /><path d="M8 66 L8 92 L32 92 Z" /><path d="M67 8 L93 8 L93 34 Z" /></svg>
+        </div>
+        <figcaption data-preview-cap>Seven live sites</figcaption>
+      </figure>
       <div class="menu__foot">
+        <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request"><span>Request a website</span><i class="pill__dot"></i></a>
         <a data-wa href="#request"><span class="ulink">WhatsApp me</span></a>
         <a data-google href="#request" target="_blank" rel="noopener"><span class="ulink">Google Maps</span></a>
         <button type="button" data-invert aria-pressed="false"><span class="ulink">Invert colours</span></button>
@@ -124,8 +177,6 @@
         </div>
         <div class="hero__frame" data-gl="hero">
           <img class="hero__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" />
-          <i class="hero__tri hero__tri--a" aria-hidden="true"></i>
-          <i class="hero__tri hero__tri--b" aria-hidden="true"></i>
         </div>
         <div class="ruler" aria-hidden="true">
           <span class="ruler__label">01 — Push the letters around</span><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><span class="ruler__end">Kigali — RW</span>
@@ -140,7 +191,7 @@
 
       <!-- 02 About -->
       <section class="statement" id="about">
-        <p class="kicker" data-station><b>02</b><span>— About</span></p>
+        <p class="kicker"><b>02</b><span>— About</span></p>
         <h2 class="display statement__title" data-reveal>Design and code<br />from one desk</h2>
         <div class="split grid12">
           <div class="split__copy">
@@ -172,7 +223,7 @@
 
       <!-- 04 Work -->
       <section class="work" id="work">
-        <p class="kicker" data-station><b>03</b><span>— Selected work</span></p>
+        <p class="kicker"><b>03</b><span>— Selected work</span></p>
         <header class="work__head grid12">
           <h2 class="display display--md" data-reveal>Selected work</h2>
           <p class="note" data-reveal>Seven live sites. Each preview is a recording of the real thing; open any of them and try it.</p>
@@ -188,7 +239,7 @@
 
       <!-- 05 Services -->
       <section class="services" id="services">
-        <p class="kicker" data-station><b>04</b><span>— Services</span></p>
+        <p class="kicker"><b>04</b><span>— Services</span></p>
         <h2 class="display display--md services__title" data-reveal>What do<br />you need?</h2>
         <ul class="services__list" data-services></ul>
       </section>
@@ -196,7 +247,7 @@
       <!-- 06 Process -->
       <section class="process" id="process">
         <header class="process__head">
-          <p class="kicker" data-station><b>05</b><span>— How it works</span></p>
+          <p class="kicker"><b>05</b><span>— How it works</span></p>
           <h2 class="display display--md" data-reveal>Three steps<br />to launch</h2>
         </header>
         <ol class="process__steps grid12">
@@ -223,7 +274,7 @@
         <div class="request__panel" data-gl="panel">
           <canvas class="request__bg" aria-hidden="true"></canvas>
           <div class="request__head">
-            <p class="kicker" data-station><b>06</b><span>— Start here</span></p>
+            <p class="kicker"><b>06</b><span>— Start here</span></p>
             <h2 class="display display--md request__title">Request<br />a website</h2>
             <p class="lead">Fill this in and WhatsApp opens with your message already written. Nothing is sent until you press send there.</p>
             <p class="request__alt">
@@ -278,7 +329,7 @@
             <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
             <div class="rform__send">
-              <button class="pill pill--ink pill--xl" type="submit" data-send="whatsapp" data-line-end>
+              <button class="pill pill--ink pill--xl" type="submit" data-send="whatsapp">
                 <span>Send on WhatsApp</span><i class="pill__dot"></i>
               </button>
               <button class="pill pill--line pill--xl" type="submit" data-send="email" hidden>

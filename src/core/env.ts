@@ -22,6 +22,10 @@ export const env = {
     // phones pay for every pixel several times over (pictures, page, water pass): 1.25 is the sweet spot there
     return this.tier === 'high' ? 1.5 : 1.25;
   },
+  /** the 3D wordmark is drawn at full sharpness whatever the rest of the page is doing */
+  get heroDpr(): number {
+    return Math.min(window.devicePixelRatio || 1, 2);
+  },
   get dpr(): number {
     return Math.min(window.devicePixelRatio || 1, this.dprCap) * this.dprScale;
   },
