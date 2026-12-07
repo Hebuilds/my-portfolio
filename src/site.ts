@@ -95,16 +95,18 @@ export const projects: Project[] = [
   {
     id: 'iyawe',
     title: 'Iyawe Art Collection',
-    tags: 'Online shop • Artists • Commissions',
+    tags: 'Live shop • UI design • Artists • Commissions',
     year: '2026',
-    blurb: 'A marketplace for Rwandan and African makers: browse by category, meet the artist behind each piece, commission your own, shipped worldwide.',
-    link: 'https://iyawe-demo.vercel.app',
+    blurb:
+      'A live marketplace for Rwandan and African makers at iyawe.art: paintings, crafts and fashion, the artist behind every piece, commissions and worldwide shipping. I designed the interface.',
+    link: 'https://www.iyawe.art',
     ...media('iyawe'),
     story: [
-      'Iyawe gathers work by Rwandan and African makers in one shop.',
-      'Every piece leads back to the artist who made it, so buyers meet the person as well as the object. Anyone who wants something of their own can commission it, and orders are shipped worldwide.',
+      'Iyawe Art Collection is a real shop, trading at iyawe.art. It brings paintings, sculpture, baskets, bags, fashion and home décor by Rwandan and African makers into one place, and ships them to buyers around the world.',
+      'My part was the UI design: how every page looks and how a visitor moves through it. From the first screen to the categories, the worldwide-shipping globe, the commission steps and the artist pages, the design is mine. The back end that runs the shop was built by others.',
+      'The aim was a shop that feels like a gallery. Large pictures, calm space, one warm orange for every action, and the maker always one tap away from the piece.',
     ],
-    built: ['A catalogue to browse by category', 'A page for every artist', 'Commission requests', 'A shop for buyers anywhere in the world'],
+    built: ['The UI design of the whole shop', 'A category grid you browse at a glance', 'A worldwide-shipping story told on a turning globe', 'A three-step commission journey', 'Artist pages that put the maker first', 'Designed for the phone first'],
     featured: true,
   },
   {
