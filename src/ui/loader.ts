@@ -2,11 +2,11 @@ import gsap from 'gsap';
 import { env } from '../core/env';
 
 /**
- * The loader: the N-mark builds itself (the bar draws, the two triangles slot in) while
- * the page gets ready behind it — fonts, the 3D code, its shaders, the first pictures.
- * The counter follows that real progress, so when the loader leaves there is nothing
- * left to stutter. Then the mark flies to the logo in the header and the paper wipes
- * away at 45°.
+ * The loader: the N-mark builds itself (the bar draws, the two triangles slot in) on an
+ * ink screen while the page gets ready behind it — fonts, the paper textures, the first
+ * pictures. The counter follows that real progress, so when the loader leaves there is
+ * nothing left to stutter. Then the mark flies into the logo on the page and the ink
+ * wipes away at 45°.
  */
 export class Loader {
   private el = document.querySelector<HTMLElement>('.loader');
@@ -63,7 +63,7 @@ export class Loader {
     }
   };
 
-  /** The mark flies to the header logo, the paper wipes away; `onReveal` runs as the page appears. */
+  /** The mark flies to the logo on the page, the ink wipes away; `onReveal` runs as the page appears. */
   out(onReveal: () => void) {
     try {
       sessionStorage.setItem('ng-seen', '1');
@@ -85,10 +85,12 @@ export class Loader {
     }
     const mark = el.querySelector<HTMLElement>('.loader__mark')!;
     const paper = el.querySelector<HTMLElement>('.loader__paper')!;
-    const logo = document.querySelector<HTMLElement>('.header__logo .logo');
+    const logo = document.querySelector<HTMLElement>('[data-logo-target]');
     const from = mark.getBoundingClientRect();
     // the N in the logo artwork is a square at its left edge, as tall as the image
-    const to = logo?.getBoundingClientRect();
+    const box = logo?.getBoundingClientRect();
+    // if the page was reloaded part-way down, the logo is off screen: the mark just fades
+    const to = box && box.bottom > 0 && box.top < window.innerHeight ? box : undefined;
     const tl = gsap.timeline({
       onComplete: () => {
         el.remove();

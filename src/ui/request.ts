@@ -1,9 +1,8 @@
-import { lenis } from '../core/scroll';
+import { esc } from '../core/env';
 import { budgets, services, site } from '../site';
-import { esc } from './text';
 
 /**
- * The intake form.
+ * The intake form (it lives in the booking sheet).
  *
  * Primary action: compose the request as a WhatsApp message to the studio
  * (wa.me) — the visitor reviews it in WhatsApp and presses send themselves.
@@ -81,10 +80,8 @@ export function initRequest() {
     const input = types.querySelector<HTMLInputElement>(`input[data-id="${id}"]`);
     if (input) input.checked = true;
   };
-  window.addEventListener('nav:to', (e) => {
-    const el = (e as CustomEvent<{ el: HTMLElement }>).detail.el;
-    if (el.dataset.pick) pick(el.dataset.pick);
-  });
+  // a service sticker opens the sheet with its kind of website already chosen
+  window.addEventListener('book:pick', (e) => pick((e as CustomEvent<string>).detail));
 
   const read = (): Brief => {
     const d = new FormData(form);
@@ -114,7 +111,7 @@ export function initRequest() {
     say(`Still needed: ${missing.map((m) => m[0]).join(', ')}.`, 'error');
     missing[0][1]?.focus({ preventScroll: true });
     const block = missing[0][1]?.closest<HTMLElement>('.rfield, fieldset');
-    if (block && block.getBoundingClientRect().top < 100) lenis.scrollTo(block, { offset: -120, duration: 0.8 });
+    block?.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return null;
   };
   form.addEventListener('input', () => {

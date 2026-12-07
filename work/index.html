@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#A6D800" />
+    <meta name="color-scheme" content="light" />
+    <title>All work — Noirgrid</title>
+    <meta name="description" content="Every Noirgrid project in one place: websites, online shops, platforms and 3D sites, each with a recording and a link to the live site." />
+    <meta property="og:title" content="All work — Noirgrid" />
+    <meta property="og:description" content="Websites, online shops, platforms and 3D sites built by Noirgrid in Kigali." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://noirgrid.vercel.app/work/" />
+    <link rel="canonical" href="https://noirgrid.vercel.app/work/" />
+    <link rel="icon" href="/brand/n-mark.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/BarlowCondensed-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add('js', 'is-loading');
+    </script>
+    <style>
+      /* The loader is styled here, in the page itself, so it is on screen before anything else loads */
+      .is-loading, .is-loading body { overflow: hidden; }
+      .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; --wipe: 0%; --p: 0; }
+      .is-loading .loader { pointer-events: auto; }
+      .loader__paper { position: absolute; inset: 0; background: #0b0d12;
+        -webkit-mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%));
+        mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%)); }
+      .loader__mark { position: relative; width: clamp(84px, 11vw, 128px); height: auto; overflow: visible; will-change: transform; }
+      .loader__mark * { transform-box: fill-box; transform-origin: center; }
+      .loader__bar { fill: none; stroke: #f4f5f1; stroke-width: 22; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+        animation: ng-draw 0.8s cubic-bezier(0.65, 0, 0.2, 1) 0.15s forwards; }
+      .loader__t1, .loader__t2 { stroke-width: 7; stroke-linejoin: round; opacity: 0; }
+      .loader__t1 { fill: #f4f5f1; stroke: #f4f5f1; transform: translate(-16px, 16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
+      .loader__t2 { fill: #a6d800; stroke: #a6d800; transform: translate(16px, -16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards; }
+      .loader.is-quick .loader__bar { animation-duration: 0.35s; animation-delay: 0s; }
+      .loader.is-quick .loader__t1 { animation-duration: 0.35s; animation-delay: 0.15s; }
+      .loader.is-quick .loader__t2 { animation-duration: 0.35s; animation-delay: 0.25s; }
+      .loader__meta { position: absolute; left: 50%; top: calc(50% + clamp(70px, 8vw, 96px)); transform: translateX(-50%);
+        width: clamp(120px, 14vw, 170px); display: grid; gap: 10px; justify-items: center;
+        font: 500 13px/1 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.12em; color: #f4f5f1; }
+      .loader__track { width: 100%; height: 3px; background: rgba(244, 245, 241, 0.16); overflow: hidden; }
+      .loader__track::after { content: ''; display: block; height: 100%; background: #a6d800; transform-origin: left; transform: scaleX(var(--p)); }
+      @keyframes ng-draw { to { stroke-dashoffset: 0; } }
+      @keyframes ng-in { to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .loader__bar, .loader__t1, .loader__t2 { animation: none; stroke-dashoffset: 0; opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loader: the N-mark assembles while the page gets ready -->
+    <div class="loader" aria-hidden="true">
+      <div class="loader__paper"></div>
+      <svg class="loader__mark" viewBox="0 0 100 100">
+        <line class="loader__bar" x1="22" y1="16" x2="78" y2="84" pathLength="1" />
+        <path class="loader__t1" d="M8 66 L8 92 L32 92 Z" />
+        <path class="loader__t2" d="M67 8 L93 8 L93 34 Z" />
+      </svg>
+      <div class="loader__meta"><span data-loader-count>000</span><i class="loader__track"></i></div>
+    </div>
+
+    <main id="main">
+      <!-- 01 Title -->
+      <section class="whero band band--lime on-lime" id="top">
+        <a class="whero__home" href="/" aria-label="Noirgrid, back to the home page">
+          <span aria-hidden="true">←</span>
+          <span class="logo-chip"><img src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" data-logo-target /></span>
+        </a>
+        <div class="whero__inner">
+          <p class="eyebrow">Everything so far</p>
+          <h1 class="whero__title d">
+            <span data-letters="1.3" data-manual>All</span>
+            <span data-letters="1.3" data-manual>Work</span>
+          </h1>
+          <p class="whero__sub hand" data-count></p>
+        </div>
+      </section>
+
+      <!-- 02 Every project (filled in from src/site.ts by src/work.ts) -->
+      <section class="wlist band band--ink" id="work">
+        <div class="dip dip--lime"></div>
+        <div class="wgrid" data-work></div>
+      </section>
+
+      <!-- 03 Call to action (filled in by src/ui/shell.ts, shared with the home page) -->
+      <section class="cta band band--lime on-lime" id="book" data-cta></section>
+    </main>
+
+    <footer class="footer band band--ink" data-footer></footer>
+
+    <script type="module" src="/src/work.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,815 @@
+/* Home — the front page, top to bottom:
+   hero, the N-mark badge, the desk, the ribbon, featured work, the giant words. */
+
+:root {
+  /* one size for the badge, and for the room the hero and the work header leave for it */
+  --badge: clamp(120px, 19vw, 230px);
+  --ribbon: clamp(118px, 17vw, 250px);
+}
+
+/* ---------- 01 Hero ---------- */
+.hero {
+  min-height: 100svh;
+  display: grid;
+  padding-top: clamp(16px, 2.4vw, 30px);
+  /* the badge sits on the bottom edge: nothing else goes there */
+  padding-bottom: calc(var(--badge) * 1.1);
+}
+.hero__tag {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(16px, 2.4vw, 30px);
+  max-width: 13em;
+  line-height: 1.08;
+}
+.hero__inner {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(8px, 1.4vw, 20px);
+  padding-top: clamp(30px, 4vw, 40px);
+  text-align: center;
+}
+.hero__line {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.34em;
+  font-size: clamp(21px, 3vw, 42px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.hero__title {
+  display: grid;
+  justify-items: center;
+}
+.hero__w {
+  display: block;
+  white-space: nowrap;
+}
+/* each word is sized to the screen: as wide as a phone allows, never taller than a laptop can show */
+.hero__w--1 {
+  font-size: min(53vw, 35svh);
+}
+.hero__w--2 {
+  font-size: min(25vw, 25.5svh);
+}
+
+/* the taped label under the words */
+.label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  margin-top: clamp(16px, 2vw, 26px);
+  padding: 14px 18px 12px 26px;
+  background: var(--paper) url('/tex/paper.webp') 0 0 / var(--tile);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(22px, 2.2vw, 30px);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: 2deg;
+  box-shadow: 0 12px 0 -6px rgba(11, 13, 18, 0.2);
+  transition: rotate 0.45s var(--ease-back), scale 0.45s var(--ease-back);
+}
+.label .tape {
+  left: 50%;
+  top: -13px;
+  width: 84px;
+  height: 26px;
+  translate: -50% 0;
+  rotate: -5deg;
+}
+.label b {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  transition: translate 0.45s var(--ease-back);
+}
+@media (hover: hover) {
+  .label:hover {
+    rotate: -2deg;
+    scale: 1.06;
+  }
+  .label:hover b {
+    translate: 5px 0;
+  }
+}
+.label:active {
+  scale: 0.96;
+}
+
+/* ---------- The N-mark badge ---------- */
+.badge {
+  --thick: calc(var(--badge) * 0.15);
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 0;
+  width: var(--badge);
+  height: var(--badge);
+  margin-left: calc(var(--badge) / -2);
+  pointer-events: none;
+  will-change: transform;
+}
+.badge__in {
+  position: absolute;
+  inset: 0;
+  perspective: 900px;
+}
+.badge__spin {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.badge__face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.badge__face svg {
+  width: 100%;
+  height: 100%;
+}
+.badge__face--front {
+  transform: translateZ(calc(var(--thick) / 2));
+}
+.badge__face--back {
+  transform: rotateY(180deg) translateZ(calc(var(--thick) / 2));
+}
+/* the rim: forty short panels standing around the edge, so the badge has real thickness from every angle */
+.badge__edge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--badge) * 0.082);
+  height: var(--thick);
+  margin: calc(var(--thick) / -2) 0 0 calc(var(--badge) * -0.041);
+  background: linear-gradient(#55700a, #8cb800 28%, #8cb800 72%, #55700a);
+  transform: rotateZ(calc(var(--i) * 9deg)) translateY(calc(var(--badge) * -0.497)) rotateX(90deg);
+}
+.badge__edge:nth-child(odd) {
+  background: linear-gradient(#4c6408, #7da400 28%, #7da400 72%, #4c6408);
+}
+.badge__shadow {
+  position: absolute;
+  left: 4%;
+  right: -10%;
+  top: 60%;
+  height: 52%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 13, 18, 0.9), rgba(11, 13, 18, 0));
+  opacity: 0.22;
+}
+
+/* ---------- 02 The desk ---------- */
+.desk {
+  padding-top: clamp(130px, 25vw, 350px);
+  padding-bottom: calc(var(--ribbon) + clamp(40px, 7vw, 110px));
+}
+.desk__board {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  row-gap: clamp(30px, 5vw, 70px);
+}
+.desk__item {
+  position: relative;
+}
+.desk__item > * {
+  position: relative;
+}
+.desk .tape {
+  z-index: 2;
+  left: 50%;
+  top: -14px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: rgba(166, 216, 0, 0.82);
+}
+.desk__note {
+  grid-column: 1 / span 3;
+  grid-row: 1;
+  margin-top: clamp(20px, 4vw, 60px);
+}
+.note {
+  padding: clamp(20px, 2.4vw, 30px) clamp(18px, 2vw, 26px) clamp(22px, 2.6vw, 34px);
+  background: var(--lime) url('/tex/lime.webp') 0 0 / var(--tile);
+  color: var(--ink);
+  rotate: -5deg;
+}
+.note .tape {
+  background: rgba(244, 245, 241, 0.78);
+  rotate: 3deg;
+}
+.note__title {
+  font-size: clamp(28px, 3vw, 42px);
+  margin-bottom: 10px;
+}
+.note li {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.2;
+}
+.note li::before {
+  content: '';
+  flex: none;
+  width: 0.62em;
+  height: 0.62em;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+}
+.note li.is-done {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+}
+.note li.is-done::before {
+  background: var(--ink);
+}
+.desk__card {
+  grid-column: 4 / span 9;
+  grid-row: 1;
+}
+.kraft {
+  padding: clamp(26px, 4.4vw, 62px) clamp(22px, 4vw, 56px);
+  background: var(--paper) url('/tex/paper.webp') 0 0 / var(--tile);
+  color: var(--ink);
+  rotate: 1.5deg;
+}
+.kraft__say {
+  font-size: clamp(40px, 6.6vw, 96px);
+  line-height: 0.88;
+}
+.kraft__say .w {
+  display: inline-block;
+  white-space: nowrap;
+}
+.kraft__say i {
+  font-style: normal;
+}
+.desk__aside {
+  grid-column: 9 / span 4;
+  grid-row: 2;
+  justify-self: start;
+  margin-top: clamp(10px, 3vw, 50px);
+  color: var(--lime);
+  rotate: -4deg;
+}
+.desk__aside svg {
+  width: clamp(70px, 8vw, 110px);
+  margin: 6px 0 0 20%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  rotate: 70deg;
+}
+.desk__screen {
+  grid-column: 1 / span 8;
+  grid-row: 2 / span 2;
+}
+.browser {
+  padding: 10px 10px 12px;
+  border-radius: clamp(18px, 2.4vw, 30px);
+  background: var(--paper);
+  rotate: -2deg;
+}
+.browser__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 10px;
+}
+.browser__bar b {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(11, 13, 18, 0.22);
+}
+.browser__bar span {
+  margin-left: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.08);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.browser .vframe {
+  border-radius: clamp(10px, 1.6vw, 20px);
+}
+.desk__print {
+  grid-column: 8 / span 5;
+  grid-row: 3;
+  margin: 0 0 0 -6%;
+  z-index: 2;
+}
+.polaroid {
+  padding: 10px 10px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  rotate: 4deg;
+}
+.polaroid img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 516;
+  object-fit: cover;
+}
+.polaroid figcaption {
+  margin-top: 10px;
+  text-align: center;
+  font-size: clamp(20px, 1.8vw, 26px);
+}
+
+/* ---------- The ribbon ---------- */
+.ribbon {
+  position: relative;
+  z-index: 4;
+  height: var(--ribbon);
+  margin-top: calc(var(--ribbon) * -0.7);
+  margin-bottom: calc(var(--ribbon) * -0.3);
+  overflow: hidden;
+  pointer-events: none;
+}
+.ribbon svg {
+  width: 100%;
+  height: 100%;
+}
+.ribbon__shade {
+  fill: none;
+  stroke: rgba(11, 13, 18, 0.28);
+  stroke-width: 76;
+  transform: translateY(9px);
+}
+.ribbon__band {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 76;
+}
+.ribbon__text {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 46px;
+  letter-spacing: 0.03em;
+  fill: var(--ink);
+}
+
+/* ---------- 03 Featured work ---------- */
+.featured {
+  padding-top: clamp(120px, 21vw, 320px);
+  padding-bottom: clamp(60px, 9vw, 130px);
+}
+.feat__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.feat__head p {
+  flex: 1;
+}
+.feat__head p:last-child {
+  text-align: right;
+}
+/* where the badge comes to rest */
+.feat__land {
+  flex: none;
+  width: calc(var(--badge) * 0.56);
+  height: calc(var(--badge) * 0.56);
+}
+.feat {
+  max-width: 1180px;
+  margin: clamp(4px, 1vw, 16px) auto 0;
+}
+.feat:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.feat__stage {
+  --fw: clamp(58px, 17.5vw, 232px);
+  position: relative;
+  display: grid;
+  justify-items: center;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.feat__word {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: flex-end;
+  column-gap: 0.2em;
+  width: 100%;
+  /* room for two lines, so a short name and a long one take the same space */
+  min-height: 1.68em;
+  font-size: var(--fw);
+}
+.feat__word.is-short {
+  min-height: calc(var(--fw) * 1.68);
+  font-size: calc(var(--fw) * 1.42);
+}
+.feat__screen {
+  position: relative;
+  z-index: 1;
+  width: min(84%, 780px);
+  margin-top: calc(var(--fw) * -0.2);
+  rotate: -2deg;
+}
+.feat__screen .vframe {
+  border-radius: var(--sq);
+  border: clamp(5px, 0.7vw, 9px) solid var(--ink);
+}
+.feat__side {
+  position: absolute;
+  z-index: 2;
+  width: clamp(104px, 24%, 280px);
+  height: auto;
+  aspect-ratio: 800 / 516;
+  object-fit: cover;
+  border: clamp(4px, 0.5vw, 6px) solid var(--paper);
+  border-radius: clamp(12px, 2vw, 26px);
+  pointer-events: none;
+}
+.feat__side--a {
+  left: 0;
+  bottom: -4%;
+  rotate: -8deg;
+}
+.feat__side--b {
+  right: 0;
+  bottom: 36%;
+  rotate: 7deg;
+}
+.feat__visit {
+  position: absolute;
+  z-index: 3;
+  right: clamp(4px, 9%, 120px);
+  bottom: -7%;
+  border-radius: 50%;
+  rotate: 10deg;
+  transition: scale 0.45s var(--ease-back), rotate 0.45s var(--ease-back);
+}
+.feat__visit .sticker {
+  --s: clamp(92px, 12vw, 150px);
+}
+.feat__visit .sticker b {
+  font-size: calc(var(--s) * 0.22);
+}
+@media (hover: hover) {
+  .feat__visit:hover {
+    scale: 1.1;
+    rotate: -8deg;
+  }
+}
+.feat__info {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 660px;
+  margin: clamp(34px, 5vw, 60px) auto 0;
+  text-align: center;
+}
+.feat__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.feat__tags span,
+.pill {
+  padding: 7px 14px 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.feat__title {
+  font-size: clamp(34px, 4.4vw, 58px);
+}
+.feat__blurb {
+  /* the longest description fits; shorter ones do not make the page jump */
+  min-height: 4.4em;
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+.feat__picker {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 1.4vw, 16px);
+  margin-top: clamp(14px, 2vw, 26px);
+}
+.feat__arrow {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 22px;
+  transition: scale 0.4s var(--ease-back);
+}
+.feat__arrow:active {
+  scale: 0.9;
+}
+.feat__thumb {
+  flex: none;
+  width: clamp(58px, 7vw, 84px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  opacity: 0.7;
+  transition: scale 0.45s var(--ease-back), rotate 0.45s var(--ease-back), opacity 0.25s;
+}
+.feat__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.feat__thumb.is-on {
+  opacity: 1;
+  scale: 1.16;
+  rotate: -6deg;
+}
+
+/* the way to the rest of the work */
+.allwork {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.16em;
+  width: fit-content;
+  margin: clamp(46px, 8vw, 116px) auto 0;
+  padding: 4px 0;
+  font-size: clamp(44px, 11.6vw, 176px);
+  white-space: nowrap;
+}
+.allwork > span {
+  padding-bottom: 0.06em;
+  border-bottom: 0.07em solid var(--ink);
+}
+.allwork i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--lime);
+  font-style: normal;
+  font-size: 0.5em;
+  transition: translate 0.45s var(--ease-back), rotate 0.45s var(--ease-back);
+}
+@media (hover: hover) {
+  .allwork:hover i {
+    translate: 0.2em 0;
+    rotate: -45deg;
+  }
+}
+
+/* ---------- 04 The giant words ---------- */
+.giant {
+  /* one screen that stays put, plus the distance the words travel (set from the script) */
+  height: calc(100svh + var(--dist, 300vw));
+  padding: 0;
+}
+.giant__pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+.giant__lead {
+  position: absolute;
+  z-index: 3;
+  left: var(--gutter);
+  bottom: clamp(26px, 6svh, 60px);
+  color: var(--lime);
+  font-size: clamp(30px, 4.4vw, 62px);
+}
+.giant__track {
+  --gw: clamp(190px, 50svh, 470px);
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--gw) * 0.62);
+  padding: 0 46vw 4svh 58vw;
+  will-change: transform;
+}
+.g {
+  position: relative;
+  flex: none;
+}
+.g__word {
+  display: block;
+  font-size: var(--gw);
+  white-space: nowrap;
+  color: var(--paper);
+}
+.g--2 .g__word {
+  color: var(--lime);
+}
+.g__no {
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--gw) * -0.2);
+  top: calc(var(--gw) * -0.1);
+  display: grid;
+  place-items: center;
+  width: calc(var(--gw) * 0.27);
+  height: calc(var(--gw) * 0.27);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: calc(var(--gw) * 0.19);
+  line-height: 1;
+  rotate: -9deg;
+}
+.g--2 .g__no {
+  background: var(--paper);
+}
+.g__pic {
+  position: absolute;
+  z-index: 1;
+  width: calc(var(--gw) * 0.66);
+  height: auto;
+  aspect-ratio: 800 / 516;
+  object-fit: cover;
+  border: 5px solid var(--paper);
+  border-radius: calc(var(--gw) * 0.07);
+}
+.g__pic--a {
+  left: 34%;
+  top: 52%;
+  rotate: -7deg;
+}
+.g__pic--b {
+  left: 62%;
+  top: -22%;
+  rotate: 6deg;
+}
+.g__note {
+  position: absolute;
+  z-index: 2;
+  left: 4%;
+  top: -24%;
+  color: var(--lime);
+  font-size: clamp(22px, 3.6svh, 34px);
+  white-space: nowrap;
+  rotate: -5deg;
+}
+.g--2 .g__note {
+  left: 6%;
+  top: auto;
+  bottom: -30%;
+  color: var(--paper);
+}
+.g__st {
+  --s: calc(var(--gw) * 0.4);
+  position: absolute;
+  z-index: 2;
+  cursor: pointer;
+}
+.g__st--a {
+  right: -7%;
+  top: -22%;
+  rotate: 12deg;
+}
+.g__st--b {
+  left: 68%;
+  bottom: -30%;
+  rotate: -10deg;
+}
+.g--2 .g__st--a {
+  right: auto;
+  left: 34%;
+  top: -40%;
+}
+/* no travel wanted: the row simply scrolls sideways under the finger */
+.giant--static {
+  height: auto;
+}
+.giant--static .giant__pin {
+  position: relative;
+  height: auto;
+  padding: clamp(150px, 24vw, 300px) 0 clamp(120px, 14vw, 180px);
+  overflow-x: auto;
+}
+.giant--static .giant__track {
+  --gw: clamp(130px, 24vw, 300px);
+  position: relative;
+  height: auto;
+  padding: calc(var(--gw) * 0.4) var(--gutter);
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 860px) {
+  .desk__board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk__board > * {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .desk__note {
+    width: min(66%, 260px);
+    margin: 0 0 0 4%;
+  }
+  .desk__aside {
+    justify-self: end;
+    margin: 0 6% 0 0;
+    text-align: right;
+  }
+  .desk__aside svg {
+    margin-left: 30%;
+  }
+  .desk__print {
+    width: 72%;
+    justify-self: end;
+    margin: -34px 2% 0 0;
+  }
+}
+@media (max-width: 760px) {
+  .hero__tag {
+    font-size: 14px;
+  }
+  .feat__land {
+    width: calc(var(--badge) * 0.5);
+    height: calc(var(--badge) * 0.5);
+  }
+  .feat__screen {
+    width: 90%;
+  }
+  .feat__side {
+    width: 34%;
+  }
+  .feat__side--a {
+    left: -3%;
+    bottom: -9%;
+  }
+  .feat__side--b {
+    right: -3%;
+    bottom: 34%;
+  }
+  .feat__visit {
+    right: 2%;
+    bottom: -14%;
+  }
+  .feat__info {
+    margin-top: 52px;
+  }
+  .feat__blurb {
+    min-height: 7.3em;
+  }
+  .giant__lead {
+    bottom: clamp(96px, 14svh, 130px);
+  }
+  /* smaller on a phone, so two or three letters are on screen at once and the words can be read */
+  .giant__track {
+    --gw: min(40svh, 84vw);
+    gap: calc(var(--gw) * 0.44);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label,
+  .feat__thumb,
+  .feat__visit {
+    transition: none;
+  }
+}

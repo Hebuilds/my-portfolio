@@ -1,7 +1,13 @@
-/* Tokens — the Noirgrid brand. Three colours carry everything:
-   ink #0B0D12, lime #A6D800, paper #F4F5F1. The rest are tints of those.
-   Type: Space Grotesk (headlines, text) and Space Mono (labels, numbers, coordinates). */
+/* Tokens — Noirgrid in three colours: lime, ink, paper.
+   Display: Barlow Condensed Black (giant words, labels). Text: Space Grotesk. Notes: Caveat. */
 
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/BarlowCondensed-900.woff2') format('woff2');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
 @font-face {
   font-family: 'Space Grotesk';
   src: url('/fonts/SpaceGrotesk-400.woff2') format('woff2');
@@ -17,9 +23,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: 'Space Mono';
-  src: url('/fonts/SpaceMono-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Caveat';
+  src: url('/fonts/Caveat-600.woff2') format('woff2');
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
@@ -27,55 +33,23 @@
 :root {
   color-scheme: light;
 
-  /* Colour */
-  --paper: #f4f5f1;
-  --ink: #0b0d12;
   --lime: #a6d800;
-  /* ink that stays ink, for anything sitting on lime */
-  --on-lime: #0b0d12;
-  --card: #ffffff;
-  --mist: #e3e5dd;
-  --frame: #e6e8e0;
-  --ash: #595e66;
-  --line: rgba(11, 13, 18, 0.14);
-  --shadow: rgba(11, 13, 18, 0.05) 0 6px 10px 0, rgba(11, 13, 18, 0.04) 0 2px 4px 0;
+  --lime-deep: #7fa500;
+  --ink: #0b0d12;
+  --ink-soft: #1a1e27;
+  --paper: #f4f5f1;
+  --paper-deep: #dfe1d8;
 
-  /* Type */
-  --font: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  --text-caption: 12px;
-  --text-body-sm: 14px;
-  --text-body: 16px;
-  --text-heading: 38px;
-  --display: clamp(46px, 9.4vw, 136px);
-  --display-md: clamp(40px, 7vw, 100px);
+  --display: 'Barlow Condensed', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --text: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --hand: 'Caveat', 'Segoe Print', cursive;
 
-  /* The grid: 12 columns between the gutters (4 on phones) */
-  --gutter: clamp(20px, 5vw, 72px);
-  --gap: clamp(12px, 1.7vw, 24px);
-  --card-padding: 24px;
+  --gutter: clamp(18px, 4vw, 56px);
+  /* the soft "squircle" corner used on every picture and card */
+  --sq: clamp(26px, 5vw, 64px);
+  --tile: 640px;
 
-  /* Corners: Noirgrid frames are square with one corner cut at 45°, like the N-mark */
-  --cut: clamp(18px, 2.4vw, 36px);
-  --cut-sm: 10px;
-  --radius-input: 12px;
-  /* pictures, cards and panels: soft corners */
-  --radius: clamp(14px, 1.7vw, 22px);
-
-  /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.2, 1);
-}
-
-/* Inverted colours: only ever switched on by the visitor (never by the system's dark mode). */
-:root[data-theme='invert'] {
-  color-scheme: dark;
-  --paper: #0b0d12;
-  --ink: #f4f5f1;
-  --card: #171b22;
-  --mist: #1f242d;
-  --frame: #151920;
-  --ash: #a3a8b0;
-  --line: rgba(244, 245, 241, 0.18);
-  --shadow: none;
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1);
 }

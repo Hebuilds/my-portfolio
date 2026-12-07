@@ -1,95 +1,124 @@
-# DESIGN.md — Noirgrid official portfolio
+# DESIGN.md — Noirgrid official portfolio (the `redesign` branch)
 
-A refined rebuild of the NOIRGRID 3D studio site (`Desktop/wooo/design-showcase`):
-same design language and signature motion, re-dressed in the Noirgrid brand and
-re-ordered around one job — getting a visitor to request a website.
+Same site, same content, new orientation: a loud, playful, hand-made page in the spirit of
+sweet-tape.com — giant crooked words, colour bands with curved edges, taped papers, one
+object that travels down the page, a waving ribbon, words that slide sideways, a chunky
+call to action, stickers that tumble into the footer.
 
-## 0. What is ours (and must stay that way)
+**The golden rule: it must be smooth and easy on a phone.** Every decision below is
+checked against that first.
 
-The first build followed lusion.co closely. Pass 3 replaced every borrowed signature with one derived from the **N-mark** (a 45° bar, two corner triangles, one lime) and the **grid** in the name. Keep it that way:
+## 1. Orientation, not a copy
 
-| Instead of (Lusion) | Noirgrid does |
+| The reference does | Noirgrid does |
 |---|---|
-| A free-hand ribbon per section | **One grid line** (`src/scenes/gridline.ts`): enters from the right edge, runs down the empty seventh column beside the intro, turns at a rounded elbow and cuts across the lime banner at 45° like the N's bar, coming to rest just below it. Its tip, a lime arrowhead, follows the reader's eye line (62% down the screen). (Pass 4: the left-margin run and its station squares were removed at Yves's request.) |
-| Big rounded corners everywhere | Pictures, cards and panels have soft corners (`--radius`, 14–22 px); **buttons and chips** keep one small 45° cut corner. |
-| No structure on show | A faint **12-column grid** behind the page (drawn by the canvas, so the water bends it), mono **kickers** (`03 — Selected work`) and **rulers** instead of tick rows. (Pass 4: the cursor crosshair was removed.) |
-| Card on the left that scales into a reel | The lime card sits **on the right** and grows **one column at a time**; the lime switches on in square cells along the diagonal. |
-| Two pills + dropdown menu | The lime request button and the **N-mark menu button** (folds into an ×). The menu is **full screen**: big numbered links on the left, a rounded preview of each section on the right, request/WhatsApp/Google Maps along the bottom. |
-| Generic preloader | **The N-mark loader** (`src/ui/loader.ts`): the bar draws, the triangles slot in, a counter follows real loading (fonts, 3D, shaders, first pictures), then the mark flies into the header logo and the paper wipes away at 45°. Short on repeat visits, 6 s cap. |
-| Letter-roll hovers, magnetic pills | Buttons: a fill sweeps through at 45°. Links: an underline draws and ends in a tick. Nothing follows the cursor except the crosshair and the water. |
-| Even two-column work grid | Asymmetric: lead project full width, then 7/5 and 5/7 spans with the narrow tile dropped; mono index numbers beside the titles. |
-| Smooth water | **Grid water**: the refraction moves in 14 px square cells. |
-| General Sans | Space Grotesk + Space Mono. |
+| Their green, their fonts, their photos, their tape rolls | Only **lime, ink, paper**; Barlow Condensed, Space Grotesk, Caveat; our own project recordings |
+| A 3D roll of tape travels down the page | **The N-mark as a thick badge** (lime face, ink face, milled rim) tumbles from the hero to the work section and lands there |
+| "PULL ME" tab | **BOOK ME** tab: pulls the booking sheet down |
+| Product slider | **Three featured projects**, then a link to a separate All work page |
+| ① TO CREATE ② TO FIX ③ TO PROTECT | **① YOU WRITE ② I BUILD ③ WE LAUNCH** |
+| "LET'S MAKE IT STICK!" | **LET'S BUILD YOURS!** |
+| Stickers in the footer | The six kinds of website as round stickers; tap one to book that kind |
 
-## 0b. Performance rules (pass 4)
-
-- The 3D wordmark always renders at full device pixel ratio (max 2) with 4× anti-aliasing (2× on phones). When frames run slow the site saves on the water first (cheaper solver → half rate → off), and only phones may lower the page resolution.
-- One project recording plays at a time: the tile most in view.
-- Nothing reads layout on mouse move.
-
-## 1. Brand
+## 2. Brand
 
 | Token | Hex | Use |
 |---|---|---|
-| `--ink` | `#0B0D12` | text, the wordmark pieces, the main form button |
-| `--lime` | `#A6D800` | **the request colour**: every "Request a website" control, the banner, the form panel, selected choices. Three small pieces in the wordmark. |
-| `--paper` | `#F4F5F1` | the page |
-| `--card` | `#FFFFFF` | cards, the form |
-| `--mist` / `--frame` | `#E3E5DD` / `#E6E8E0` | quiet surfaces, the hero wall |
-| `--ash` | `#595E66` | secondary text |
+| `--lime` | `#A6D800` | lime bands, buttons, stickers, highlights on ink |
+| `--ink` | `#0B0D12` | ink bands, all text on lime and paper, the logo chip |
+| `--paper` | `#F4F5F1` | cards, notes, labels, the booking sheet, text on ink |
 
-- Logo: the files in `noirgrid logo/` (copied to `public/brand/`). Light version on paper, dark version when inverted.
-- **Light only.** The system's dark mode is ignored. Dark exists solely behind the "invert colours" toggle (header, menu, footer); the choice is remembered on that device.
-- **The hero never inverts.** It is a photograph of a studio set: pale wall, black letters, in both modes. The travelling ring is ink inside the frame and over lime, and turns paper-white while it is over the dark page.
-- Lime means "request". It is not used as decoration elsewhere, so the call to action is never competing with anything.
-- Type: **Space Grotesk** 400/500 for headlines and text (display 500, tracking −0.045em, line-height 0.92); **Space Mono** 400 for every label, number, tag, button and coordinate (uppercase, 11–14px).
-- Shapes: square, with **one corner cut at 45°** (top-right) — frames, cards, buttons, chips. No rounded corners, no pills.
-- No gradients, no blur, no drop shadows beyond one soft card shadow.
+Nothing else. (`--lime-deep`, `--ink-soft`, `--paper-deep` are shades of the three.)
+Bands alternate **lime → ink → lime → ink**; this replaces the old "light only" rule and the
+invert toggle is gone.
 
-## 2. Page order
+The logo is always the artwork from `public/brand/`. On lime it sits on an ink chip
+(`.logo-chip`) so the white wordmark reads.
 
-1. **Hero** — one sentence, the lime request button, and the 3D wordmark. Directly under it, a "Recent work" row names the seven sites.
-2. **About** — "Design and code from one desk", with a small lime card…
-3. **Request banner** — …that grows into a full-width lime banner as you scroll.
-4. **Work** — seven live sites, each tile a looping recording of the real thing. IBG CBC leads full-width.
-5. **Services** — six kinds of website; each row names what was already built of that kind (with a hover card) and jumps to the form with that type chosen.
-6. **How it works** — three steps.
-7. **Request** — the form, on a lime panel.
-8. **Footer**.
+## 3. Type
 
-The request button is reachable at every moment: header pill on wide screens,
-a floating button on phones (hidden only while the form itself is on screen).
+| Face | Use |
+|---|---|
+| **Barlow Condensed Black** (`.d`, `.eyebrow`) | every big word, labels, buttons, stickers. Always uppercase, line-height 0.84. |
+| **Space Grotesk** 400/500 | sentences, form fields |
+| **Caveat** 600 (`.hand`) | handwritten notes only, never for anything that must be read to use the site |
 
-## 3. Signature motion (kept from the original)
+Giant words are set **letter by letter** (`src/ui/letters.ts`): each letter has a small fixed
+tilt and lift, and drops in from above the first time it is seen. A word never breaks in the
+middle. Screen readers get the plain text.
 
-- **The wordmark.** NOIRGRID built from capsules, arcs and one ring, each sprung to its place. The cursor is an invisible ball that knocks pieces out; they tumble back. Two lines (NOIR / GRID) on tall frames.
-- **The ring.** The O leaves the wordmark on first scroll, crosses the frame's edge, rides the page margin past the work and comes to rest beside the request form. Its bead rolls toward the cursor. (Wide screens and tablets only.)
-- **Water.** A fluid simulation under the cursor refracts the page and drags the pictures.
-- **Liquid pictures.** Tiles and the banner arrive with a wavy wipe and zoom on hover; the recordings play through the same effect.
-- **The grid line** (see §0). Replaces the free-hand ribbons.
-- **Masked line reveals** for headings.
+Few words. A section is a phrase, not a paragraph; the only paragraphs are project
+descriptions and the form's help text.
 
-## 3b. Lighting the wordmark
+## 4. Building blocks
 
-Black gloss on a pale wall only looks good if the highlights sit on the faces and the edges stay dark.
+- **Band** (`.band--lime`, `.band--ink`): full-width colour with a crumpled-paper texture
+  (`public/tex/*.webp`, made by `tools/texture.mjs`; plain tiled pictures, no blend modes).
+- **Dip** (`.dip`): the band above bulges down into the next one in a wide arc.
+- **Tape** (`.tape`): a translucent strip across the top of anything stuck to the page.
+- **Squircle corners** (`--sq`): every picture and card.
+- **Sticker** (`.sticker`): a round label with text running round the rim.
+- **Tilt**: papers, pictures and buttons sit a few degrees off straight. Hover or tap turns
+  them the other way with a small overshoot (`--ease-back`).
 
-- The pieces reflect a purpose-built studio (`studioEnv` in `src/gl/materials.ts`): a dark room, one overhead softbox and a strip light either side of the camera. Nothing bright beside or behind the pieces.
-- Ink is lacquer: a soft base under a sharp clear coat. Graphite is satin metal. Lime carries a little of its own light so the filmic curve does not grey it.
-- The backdrop is paper that is brightest where the key light lands and falls away to the corners; shadows on it are soft and slightly blue.
-- Do not add rim or back lights: against a light wall they turn black edges grey.
+## 5. The pages
 
-## 4. What was refined
+**Home** (`index.html`)
 
-- **Loads without 3D.** The page (text, buttons, form, placeholders) is HTML, CSS and 61 kB of script. Three.js is a second download that starts once the page is readable; a still N-mark holds the hero frame until it arrives. No preloader.
-- **No physics engine download.** The 4.3 MB WASM engine is replaced by a ~200-line solver written for this hero.
-- **One 3D scene instead of nine.** Project pictures are flat images on WebGL planes, so the liquid effects stay while the per-frame cost drops to almost nothing.
-- **Phones:** one small 3D picture, no travelling ring, cheaper materials, water that switches off when still, canvas that ignores the address bar.
-- **Fallbacks:** no WebGL, or the browser's data-saver, shows the complete page with still pictures (`?static` to preview). Reduced motion: no smooth scroll, no water, wordmark already assembled.
+1. **Loader** — ink screen; the N-mark draws itself while fonts and textures load, then
+   flies into the logo chip and the ink wipes away at 45°. Short on repeat visits, 6 s cap.
+2. **Hero** (lime) — `I'M YOUR [logo] CREATIVE`, then **WEB / DESIGNER** as large as the
+   screen allows, and a taped **BOOK A WEBSITE →** label. The badge rests on the bottom edge.
+3. **The desk** (ink) — a to-do note, a paper card whose sentence inks in as you scroll,
+   a browser card playing a recording, a print. Each drifts at its own pace.
+4. **Ribbon** — `CREATIVE DESIGNER • WEB DESIGNER • WEB DEVELOPER • KIGALI` running along a
+   waving strip of paper; scrolling pushes it faster.
+5. **Featured work** (lime) — the badge lands in the header. One project on stage: its
+   name giant behind a rounded screen, two stills, a round VISIT sticker. Switch with the
+   round buttons, the arrows, arrow keys or a swipe. Then **VIEW ALL WORK →**.
+6. **Giant words** (ink) — the screen holds still while ① YOU WRITE ② I BUILD ③ WE LAUNCH
+   slide past with stills, notes and service stickers pinned to them.
+7. **Call to action** (lime) — picture + ink card, **Book a website** and **WhatsApp me**.
+8. **Footer** (ink) — links, logo, giant NOIRGRID, round social buttons, and the service
+   stickers dropping in and settling.
 
-## 5. Rules for later changes
+**All work** (`work/index.html`) — title, then every project in `src/site.ts` as a tilted
+tile with its recording, tags, description and a **Visit site** button (a project with no
+`link` shows none), then the same call to action and footer.
 
-- A new button that asks for work is lime. Nothing else is.
-- Any picture frame gets `data-gl` and a still child (`<canvas>` or `<img>`), so it works before and without 3D.
-- Project pictures are always captures of the real site, never mock-ups. A project that must stay anonymous gets a generic title, no link, and a capture framed to leave its name out.
-- Never put a dark full-bleed section on the page; inverted mode is the only dark.
-- Copy is first person, plain, specific. No invented numbers, clients or testimonials.
+**Always in reach, on both pages:** the **BOOK ME** tab (top right) and the round
+**WhatsApp** button (bottom right).
+
+## 6. Phone rules
+
+- **No WebGL, no canvas.** Everything is HTML and CSS moved with `transform` and `opacity`.
+  The badge is two printed faces and forty rim panels in CSS 3D.
+- **Phones scroll natively.** Eased scrolling (Lenis) is switched on only for a mouse.
+- **Sideways words use `position: sticky`** and one transform on one row; the browser does
+  the pinning. The row is smaller on a phone so two or three letters are on screen at once,
+  and the ride is shorter.
+- **One recording at a time**, only on screen. Phones, data-saver and reduced motion get the
+  still and a Play button.
+- **No layer per letter.** Only the things that move continuously keep their own layer
+  (the badge, the sideways row, the footer stickers).
+- Tap targets are at least 44 px. Form fields are 16 px so phones do not zoom on focus.
+- The page never scrolls sideways.
+- The footer physics is six circles and a floor; it runs only while the footer is on
+  screen and stops when everything has come to rest.
+- **Reduced motion:** everything is in place from the start; no drop-ins, no travelling
+  badge (it waits at its landing spot), no drift; the sideways words become a row you can
+  swipe; stickers lie on the floor.
+
+## 7. Weight
+
+Home page first load: about 64 kB of script (gzipped), 8 kB of CSS, three font files,
+two small texture tiles and the logo. Recordings load only when one is about to play.
+
+## 8. Do not
+
+- Add a fourth colour, a gradient wash, glass or glow.
+- Put real text in the handwritten face.
+- Add anything that follows the cursor or that only works with a mouse.
+- Start a video by itself on a phone.
+- Add a project to the home page without taking one off (three is the number).
+- Show the clothing project under any other name than "Clothing brand", or link it.

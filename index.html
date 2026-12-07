@@ -2,13 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#F4F5F1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#A6D800" />
     <meta name="color-scheme" content="light" />
-    <title>Noirgrid — websites designed and built in Kigali</title>
-    <meta name="description" content="Noirgrid designs and builds websites, online shops and web platforms. See the work, then request your website in two minutes." />
-    <meta property="og:title" content="Noirgrid — websites designed and built in Kigali" />
-    <meta property="og:description" content="Websites, online shops and web platforms. See the work, then request yours." />
+    <title>Noirgrid — creative web designer in Kigali</title>
+    <meta name="description" content="Noirgrid designs and builds websites, online shops and web platforms in Kigali. See the work, then book your website in two minutes." />
+    <meta property="og:title" content="Noirgrid — creative web designer in Kigali" />
+    <meta property="og:description" content="Websites, online shops and web platforms. See the work, then book yours." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://noirgrid.vercel.app/" />
     <link rel="canonical" href="https://noirgrid.vercel.app/" />
@@ -38,48 +38,34 @@
       }
     </script>
     <link rel="icon" href="/brand/n-mark.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/SpaceGrotesk-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/BarlowCondensed-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/SpaceMono-400.woff2" as="font" type="font/woff2" crossorigin />
     <script>
-      // Light is the default, always. Inverted colours only if the visitor chose them here before.
-      (function () {
-        var h = document.documentElement;
-        h.classList.add('js');
-        try {
-          if (localStorage.getItem('ng-invert')) h.dataset.theme = 'invert';
-        } catch (e) {}
-        h.classList.add('is-loading');
-      })();
+      document.documentElement.classList.add('js', 'is-loading');
     </script>
     <style>
       /* The loader is styled here, in the page itself, so it is on screen before anything else loads */
       .is-loading, .is-loading body { overflow: hidden; }
       .loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: none; --wipe: 0%; --p: 0; }
       .is-loading .loader { pointer-events: auto; }
-      .loader__paper { position: absolute; inset: 0; background: #f4f5f1;
+      .loader__paper { position: absolute; inset: 0; background: #0b0d12;
         -webkit-mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%));
         mask-image: linear-gradient(135deg, transparent var(--wipe), #000 calc(var(--wipe) + 0.4%)); }
-      [data-theme='invert'] .loader__paper { background: #0b0d12; }
       .loader__mark { position: relative; width: clamp(84px, 11vw, 128px); height: auto; overflow: visible; will-change: transform; }
       .loader__mark * { transform-box: fill-box; transform-origin: center; }
-      .loader__bar { fill: none; stroke: #0b0d12; stroke-width: 22; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
+      .loader__bar { fill: none; stroke: #f4f5f1; stroke-width: 22; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1;
         animation: ng-draw 0.8s cubic-bezier(0.65, 0, 0.2, 1) 0.15s forwards; }
-      [data-theme='invert'] .loader__bar { stroke: #f4f5f1; }
       .loader__t1, .loader__t2 { stroke-width: 7; stroke-linejoin: round; opacity: 0; }
-      .loader__t1 { fill: #0b0d12; stroke: #0b0d12; transform: translate(-16px, 16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
-      [data-theme='invert'] .loader__t1 { fill: #f4f5f1; stroke: #f4f5f1; }
+      .loader__t1 { fill: #f4f5f1; stroke: #f4f5f1; transform: translate(-16px, 16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.75s forwards; }
       .loader__t2 { fill: #a6d800; stroke: #a6d800; transform: translate(16px, -16px); animation: ng-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.9s forwards; }
       .loader.is-quick .loader__bar { animation-duration: 0.35s; animation-delay: 0s; }
       .loader.is-quick .loader__t1 { animation-duration: 0.35s; animation-delay: 0.15s; }
       .loader.is-quick .loader__t2 { animation-duration: 0.35s; animation-delay: 0.25s; }
       .loader__meta { position: absolute; left: 50%; top: calc(50% + clamp(70px, 8vw, 96px)); transform: translateX(-50%);
         width: clamp(120px, 14vw, 170px); display: grid; gap: 10px; justify-items: center;
-        font: 400 12px/1 'Space Mono', ui-monospace, monospace; letter-spacing: 0.04em; color: #0b0d12; }
-      [data-theme='invert'] .loader__meta { color: #f4f5f1; }
-      .loader__track { width: 100%; height: 2px; background: rgba(11, 13, 18, 0.12); overflow: hidden; }
+        font: 500 13px/1 'Space Grotesk', ui-sans-serif, system-ui, sans-serif; letter-spacing: 0.12em; color: #f4f5f1; }
+      .loader__track { width: 100%; height: 3px; background: rgba(244, 245, 241, 0.16); overflow: hidden; }
       .loader__track::after { content: ''; display: block; height: 100%; background: #a6d800; transform-origin: left; transform: scaleX(var(--p)); }
-      .logo-hidden .header__logo { opacity: 0; }
       @keyframes ng-draw { to { stroke-dashoffset: 0; } }
       @keyframes ng-in { to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
@@ -99,287 +85,139 @@
       <div class="loader__meta"><span data-loader-count>000</span><i class="loader__track"></i></div>
     </div>
 
-    <canvas id="gl" aria-hidden="true"></canvas>
-
-    <!-- The grid, drawn behind everything (the canvas draws it when 3D is on) -->
-    <div class="pagegrid" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="gridprobe" aria-hidden="true"></div>
-
-    <!-- Header -->
-    <header class="header">
-      <a class="header__logo" href="#top" data-scroll-to="#top" aria-label="Noirgrid — back to top">
-        <img class="logo logo--light" src="/brand/01_noirgrid_light_horizontal.png" alt="Noirgrid" width="3000" height="750" />
-        <img class="logo logo--dark" src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
-      </a>
-      <div class="header__actions">
-        <button class="invert" type="button" data-invert aria-pressed="false" aria-label="Invert colours" title="Invert colours">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.25" /><path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" /></svg>
-        </button>
-        <a class="pill pill--lime header__cta" href="#request" data-scroll-to="#request">
-          <i class="pill__dot"></i><span>Request a website</span>
-        </a>
-        <button class="nbtn menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
-          <svg viewBox="0 0 100 100" aria-hidden="true">
-            <line class="nbtn__bar" x1="24" y1="18" x2="76" y2="82" />
-            <line class="nbtn__bar2" x1="24" y1="18" x2="76" y2="82" />
-            <path class="nbtn__t1" d="M8 66 L8 92 L32 92 Z" />
-            <path class="nbtn__t2" d="M67 8 L93 8 L93 34 Z" />
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Menu: full screen. Big numbered links on the left, a preview of each on the right -->
-    <nav class="menu" id="menu" aria-label="Menu" aria-hidden="true">
-      <ul class="menu__links">
-        <li><a href="#work" data-scroll-to="#work" data-preview="work" style="--i:1"><small>01</small><span>Work</span><em>Seven live sites</em></a></li>
-        <li><a href="#services" data-scroll-to="#services" data-preview="services" style="--i:2"><small>02</small><span>Services</span><em>Shops, platforms, portfolios</em></a></li>
-        <li><a href="#process" data-scroll-to="#process" data-preview="process" style="--i:3"><small>03</small><span>How it works</span><em>Write, plan, build</em></a></li>
-        <li><a href="#about" data-scroll-to="#about" data-preview="about" style="--i:4"><small>04</small><span>About</span><em>Design and code, one desk</em></a></li>
-        <li><a href="#request" data-scroll-to="#request" data-preview="request" style="--i:5"><small>05</small><span>Request a website</span><em>Two minutes, then WhatsApp</em></a></li>
-      </ul>
-      <figure class="menu__preview" aria-hidden="true">
-        <img data-preview-img="work" data-src="/work/ibg.jpg" alt="" class="is-on" />
-        <img data-preview-img="services" data-src="/work/clothing.jpg" alt="" />
-        <img data-preview-img="process" data-src="/work/ituze.jpg" alt="" />
-        <img data-preview-img="about" data-src="/work/noirgrid3d.jpg" alt="" />
-        <div data-preview-img="request" class="menu__preview-lime">
-          <svg viewBox="0 0 100 100"><line x1="22" y1="16" x2="78" y2="84" /><path d="M8 66 L8 92 L32 92 Z" /><path d="M67 8 L93 8 L93 34 Z" /></svg>
-        </div>
-        <figcaption data-preview-cap>Seven live sites</figcaption>
-      </figure>
-      <div class="menu__foot">
-        <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request"><span>Request a website</span><i class="pill__dot"></i></a>
-        <a data-wa href="#request"><span class="ulink">WhatsApp me</span></a>
-        <a data-google href="#request" target="_blank" rel="noopener"><span class="ulink">Google Maps</span></a>
-        <button type="button" data-invert aria-pressed="false"><span class="ulink">Invert colours</span></button>
-      </div>
-    </nav>
-
-    <!-- Always-there request button (after the hero, until the form is on screen) -->
-    <a class="fab pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
-      <span>Request a website</span><i class="pill__dot"></i>
-    </a>
-
     <main id="main">
+      <!-- the N-mark badge: starts on the hero's edge and tumbles down the page with the scroll -->
+      <div class="badge" data-badge aria-hidden="true"></div>
+
       <!-- 01 Hero -->
-      <section class="hero" id="top">
-        <div class="hero__top grid12">
-          <h1 class="hero__lede" data-reveal>Websites people remember. Designed, built and launched by Noirgrid in Kigali, for businesses anywhere.</h1>
-          <div class="hero__cta">
-            <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
-              <span>Request a website</span><i class="pill__dot"></i>
-            </a>
-            <a class="pill pill--line pill--xl" href="#work" data-scroll-to="#work">
-              <span>See the work</span><i aria-hidden="true">↓</i>
-            </a>
-          </div>
-        </div>
-        <div class="hero__frame" data-gl="hero">
-          <img class="hero__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" />
-        </div>
-        <div class="ruler" aria-hidden="true">
-          <span class="ruler__label">01 — Push the letters around</span><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><span class="ruler__end">Kigali — RW</span>
+      <section class="hero band band--lime on-lime" id="top">
+        <p class="hero__tag eyebrow">Websites designed<br />&amp; built in Kigali</p>
+        <div class="hero__inner">
+          <p class="hero__line d">
+            <span>I'm your</span>
+            <span class="logo-chip"><img src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" data-logo-target /></span>
+            <span>creative</span>
+          </p>
+          <h1 class="hero__title d">
+            <span class="hero__w hero__w--1" data-letters="1.3" data-manual>Web</span>
+            <span class="hero__w hero__w--2" data-letters="1.3" data-manual>Designer</span>
+          </h1>
+          <button class="label" type="button" data-book><i class="tape" aria-hidden="true"></i>Book a website <b aria-hidden="true">→</b></button>
         </div>
       </section>
 
-      <!-- Recent work: the real sites, one tap from the top of the page -->
-      <nav class="recent grid12" aria-label="Recent work">
-        <p class="note">Recent work</p>
-        <ul class="recent__list" data-recent></ul>
-      </nav>
-
-      <!-- 02 About -->
-      <section class="statement" id="about">
-        <p class="kicker"><b>02</b><span>— About</span></p>
-        <h2 class="display statement__title" data-reveal>Design and code<br />from one desk</h2>
-        <div class="split grid12">
-          <div class="split__copy">
-            <p class="lead" data-reveal>Noirgrid is an independent web studio. I design the pages, write the code and put the site online. So far that has meant a live auction room, an art marketplace, a fashion store with a virtual fitting room and a lakeside property site. You talk to the person doing the work, from the first message to launch day.</p>
-            <a class="pill pill--paper" href="#process" data-scroll-to="#process">
-              <span>How it works</span><i class="pill__dot"></i>
-            </a>
-          </div>
-          <div class="split__media">
-            <div class="slot" data-slot="banner"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 03 Request banner: grows out of the small card above, column by column -->
-      <section class="banner">
-        <div class="ruler" aria-hidden="true">
-          <span class="ruler__label">Start a project</span><i>05</i><i>06</i><i>07</i><i>08</i><i>09</i><i>10</i><span class="ruler__end">→ Form</span>
-        </div>
-        <div class="banner__wrap">
-          <div class="banner__frame" data-gl="banner"><canvas aria-hidden="true"></canvas></div>
-          <a class="banner__label" href="#request" data-scroll-to="#request" aria-label="Request a website">
-            <span>Request</span>
-            <i class="banner__go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></svg></i>
-            <span>a website</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- 04 Work -->
-      <section class="work" id="work">
-        <p class="kicker"><b>03</b><span>— Selected work</span></p>
-        <header class="work__head grid12">
-          <h2 class="display display--md" data-reveal>Selected work</h2>
-          <p class="note" data-reveal>Seven live sites. Each preview is a recording of the real thing; open any of them and try it.</p>
-        </header>
-        <div class="work__grid grid12" data-work-grid></div>
-        <div class="work__more grid12">
-          <p class="lead">Yours could be the eighth.</p>
-          <a class="pill pill--lime pill--xl" href="#request" data-scroll-to="#request">
-            <span>Request a website</span><i class="pill__dot"></i>
-          </a>
-        </div>
-      </section>
-
-      <!-- 05 Services -->
-      <section class="services" id="services">
-        <p class="kicker"><b>04</b><span>— Services</span></p>
-        <h2 class="display display--md services__title" data-reveal>What do<br />you need?</h2>
-        <ul class="services__list" data-services></ul>
-      </section>
-
-      <!-- 06 Process -->
-      <section class="process" id="process">
-        <header class="process__head">
-          <p class="kicker"><b>05</b><span>— How it works</span></p>
-          <h2 class="display display--md" data-reveal>Three steps<br />to launch</h2>
-        </header>
-        <ol class="process__steps grid12">
-          <li>
-            <span class="process__no">01</span>
-            <h3>You write</h3>
-            <p>Fill in the form below or message me on WhatsApp. Say what the site is for and who it serves.</p>
-          </li>
-          <li>
-            <span class="process__no">02</span>
-            <h3>I plan</h3>
-            <p>I come back with questions, then a clear scope, a price and a timeline, agreed before any work starts.</p>
-          </li>
-          <li>
-            <span class="process__no">03</span>
-            <h3>I build</h3>
-            <p>You watch the site take shape, ask for changes along the way, and I put it live on your domain.</p>
-          </li>
-        </ol>
-      </section>
-
-      <!-- 07 Request -->
-      <section class="request" id="request">
-        <div class="request__panel" data-gl="panel">
-          <canvas class="request__bg" aria-hidden="true"></canvas>
-          <div class="request__head">
-            <p class="kicker"><b>06</b><span>— Start here</span></p>
-            <h2 class="display display--md request__title">Request<br />a website</h2>
-            <p class="lead">Fill this in and WhatsApp opens with your message already written. Nothing is sent until you press send there.</p>
-            <p class="request__alt">
-              Rather just talk? <a data-wa href="#request">Message me on WhatsApp</a>
-              <span data-phone></span>
-              <a data-mail href="#request" hidden></a>
-              <a data-google href="#request" target="_blank" rel="noopener">Find Noirgrid on Google Maps ↗</a>
-            </p>
-            <div class="request__ring" data-ring-dock aria-hidden="true"></div>
-          </div>
-
-          <form class="rform" data-request novalidate>
-            <fieldset class="rform__block">
-              <legend><span class="rform__no">01</span>What kind of website?</legend>
-              <div class="chips" data-types></div>
-            </fieldset>
-
-            <fieldset class="rform__block">
-              <legend><span class="rform__no">02</span>About you and the project</legend>
-              <div class="rform__grid">
-                <label class="rfield">
-                  <span>Your name</span>
-                  <input type="text" name="name" autocomplete="name" maxlength="80" required />
-                </label>
-                <label class="rfield">
-                  <span>WhatsApp number or email</span>
-                  <input type="text" name="contact" maxlength="120" placeholder="So I can reply" required />
-                </label>
-                <label class="rfield rfield--wide">
-                  <span>Your message</span>
-                  <textarea name="message" rows="4" maxlength="1500" placeholder="What the site is for, who it serves, what it should do." required></textarea>
-                </label>
-              </div>
-            </fieldset>
-
-            <fieldset class="rform__block">
-              <legend><span class="rform__no">03</span>Optional, but it helps</legend>
-              <p class="rform__label">Budget</p>
-              <div class="chips" data-budgets></div>
-              <div class="rform__grid">
-                <label class="rfield">
-                  <span>Deadline</span>
-                  <input type="text" name="deadline" maxlength="80" placeholder="e.g. before 1 March" />
-                </label>
-                <label class="rfield">
-                  <span>Sites you like</span>
-                  <input type="text" name="links" maxlength="400" placeholder="Paste one or more links" />
-                </label>
-              </div>
-            </fieldset>
-
-            <input class="hp" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
-
-            <div class="rform__send">
-              <button class="pill pill--ink pill--xl" type="submit" data-send="whatsapp">
-                <span>Send on WhatsApp</span><i class="pill__dot"></i>
-              </button>
-              <button class="pill pill--line pill--xl" type="submit" data-send="email" hidden>
-                <span>Send by email</span>
-              </button>
+      <!-- 02 The desk: who this is, in taped papers -->
+      <section class="desk band band--ink" id="about">
+        <div class="dip dip--lime"></div>
+        <div class="desk__board">
+          <div class="desk__item desk__note" data-drift="36" data-settle="-3">
+            <div class="note">
+              <i class="tape" aria-hidden="true"></i>
+              <p class="note__title d">To-do list</p>
+              <ul class="hand">
+                <li class="is-done">design it</li>
+                <li class="is-done">build it</li>
+                <li>launch yours</li>
+              </ul>
             </div>
-            <p class="rform__status" data-status role="status" aria-live="polite"></p>
-          </form>
+          </div>
+
+          <div class="desk__item desk__card" data-drift="-18" data-settle="2">
+            <div class="kraft">
+              <i class="tape" aria-hidden="true"></i>
+              <p class="kraft__say d" data-ink>Shops, platforms, portfolios, landing pages. Designed and built from one desk.</p>
+            </div>
+          </div>
+
+          <p class="desk__aside hand" data-drift="22">
+            built for real businesses,<br />not templates
+            <svg viewBox="0 0 120 70" aria-hidden="true"><path d="M6 10c30 34 62 46 104 44M92 40l19 14-21 11" /></svg>
+          </p>
+
+          <div class="desk__item desk__screen" data-drift="52" data-settle="3">
+            <div class="browser">
+              <i class="tape" aria-hidden="true"></i>
+              <div class="browser__bar" aria-hidden="true"><b></b><b></b><b></b><span>ibgcbc.org</span></div>
+              <div class="vframe" data-video>
+                <img src="/work/ibg.jpg" alt="IBG CBC: a recording of the site" width="1280" height="826" loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" data-src="/work/ibg.mp4" aria-hidden="true" tabindex="-1"></video>
+                <button class="vframe__play" type="button" data-play hidden>Play</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="desk__item desk__print" data-drift="-44" data-settle="-4">
+            <figure class="polaroid">
+              <i class="tape" aria-hidden="true"></i>
+              <img src="/work/burger-b.jpg" alt="NOIRGRID Burgers, a 3D product site" width="800" height="516" loading="lazy" decoding="async" />
+              <figcaption class="hand">a 3D burger, built layer by layer</figcaption>
+            </figure>
+          </div>
         </div>
       </section>
+
+      <!-- a strip of tape waving across, with what I do running along it -->
+      <div class="ribbon" aria-hidden="true">
+        <svg viewBox="0 0 1600 260" preserveAspectRatio="xMidYMid slice">
+          <path class="ribbon__shade" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" />
+          <path class="ribbon__band" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" />
+          <path id="ribbon-wave" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" fill="none" />
+          <text class="ribbon__text" dy="16"><textPath href="#ribbon-wave" startOffset="0">CREATIVE DESIGNER • WEB DESIGNER • WEB DEVELOPER • KIGALI • </textPath></text>
+        </svg>
+      </div>
+
+      <!-- 03 Featured work: three projects; the rest are on the All work page -->
+      <section class="featured band band--lime on-lime" id="work">
+        <div class="dip dip--ink"></div>
+        <header class="feat__head">
+          <p class="eyebrow">Meet the work</p>
+          <span class="feat__land" data-badge-land aria-hidden="true"></span>
+          <p class="eyebrow">Three of seven</p>
+        </header>
+        <div class="feat" data-featured tabindex="0" aria-label="Featured projects"></div>
+        <a class="allwork d" href="/work/"><span data-letters>View all work</span><i aria-hidden="true">→</i></a>
+      </section>
+
+      <!-- 04 How it goes: giant words that slide sideways as you scroll -->
+      <section class="giant band band--ink" id="process">
+        <div class="dip dip--lime"></div>
+        <div class="giant__pin">
+          <h2 class="giant__lead d">I'm here for<br />your business.</h2>
+          <div class="giant__track">
+            <div class="g g--1">
+              <span class="g__no" aria-hidden="true">1</span>
+              <span class="g__word d">You write</span>
+              <img class="g__pic g__pic--a" data-par="-40" src="/work/iyawe-b.jpg" alt="" width="800" height="516" loading="lazy" decoding="async" />
+              <p class="g__note hand" data-par="24">fill the form, or just<br />send a WhatsApp</p>
+              <span data-sticker="business" class="g__st g__st--a"></span>
+              <span data-sticker="shop" class="g__st g__st--b sticker--paper"></span>
+            </div>
+            <div class="g g--2">
+              <span class="g__no" aria-hidden="true">2</span>
+              <span class="g__word d">I build</span>
+              <img class="g__pic g__pic--a" data-par="-36" src="/work/clothing-b.jpg" alt="" width="800" height="516" loading="lazy" decoding="async" />
+              <img class="g__pic g__pic--b" data-par="30" src="/work/noirgrid3d-c.jpg" alt="" width="800" height="516" loading="lazy" decoding="async" />
+              <p class="g__note hand" data-par="-20">design and code,<br />one pair of hands</p>
+              <span data-sticker="platform" class="g__st g__st--a sticker--paper"></span>
+              <span data-sticker="portfolio" class="g__st g__st--b"></span>
+            </div>
+            <div class="g g--3">
+              <span class="g__no" aria-hidden="true">3</span>
+              <span class="g__word d">We launch</span>
+              <img class="g__pic g__pic--a" data-par="-44" src="/work/ituze-c.jpg" alt="" width="800" height="516" loading="lazy" decoding="async" />
+              <p class="g__note hand" data-par="22">live on your<br />own domain</p>
+              <span data-sticker="landing" class="g__st g__st--a"></span>
+              <span data-sticker="interactive" class="g__st g__st--b sticker--paper"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 Call to action (filled in by src/ui/shell.ts, shared with the All work page) -->
+      <section class="cta band band--lime on-lime" id="book" data-cta></section>
     </main>
 
-    <footer class="footer">
-      <div class="footer__brand">
-        <img class="logo logo--light" src="/brand/01_noirgrid_light_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
-        <img class="logo logo--dark" src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" loading="lazy" />
-        <p>Independent web studio in Kigali, Rwanda. Working with clients anywhere.</p>
-        <div class="gbp" data-gbp>
-          <span class="gbp__g" aria-hidden="true">G</span>
-          <div class="gbp__body">
-            <p class="gbp__name">Noirgrid on Google</p>
-            <p class="gbp__meta"><span data-gbp-category></span> · <span data-gbp-hours></span></p>
-            <p class="gbp__links">
-              <a data-google href="#request" target="_blank" rel="noopener"><span class="ulink">View profile</span> ↗</a>
-              <a data-google-review href="#request" target="_blank" rel="noopener"><span class="ulink">Write a review</span> ↗</a>
-            </p>
-          </div>
-        </div>
-      </div>
-      <div class="footer__col">
-        <p class="note">Contact</p>
-        <a data-wa href="#request"><span class="ulink">WhatsApp</span></a>
-        <span data-phone></span>
-        <a data-mail href="#request" hidden></a>
-      </div>
-      <div class="footer__col" data-socials>
-        <p class="note">Follow</p>
-      </div>
-      <div class="footer__col">
-        <p class="note">Site</p>
-        <a href="#work" data-scroll-to="#work"><span class="ulink">Work</span></a>
-        <a href="#services" data-scroll-to="#services"><span class="ulink">Services</span></a>
-        <a href="#request" data-scroll-to="#request"><span class="ulink">Request a website</span></a>
-      </div>
-      <div class="footer__meta">
-        <span>©2026 Noirgrid</span>
-        <button type="button" data-invert aria-pressed="false"><span class="ulink">Invert colours</span></button>
-        <a href="#top" data-scroll-to="#top"><span class="ulink">Back to top</span></a>
-      </div>
-    </footer>
+    <footer class="footer band band--ink" data-footer></footer>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

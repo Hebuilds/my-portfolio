@@ -1,0 +1,132 @@
+/* All work — the separate page listing every project. */
+
+.whero {
+  min-height: 74svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding-top: clamp(14px, 2vw, 26px);
+  padding-bottom: clamp(30px, 6vw, 80px);
+}
+.whero__home {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 48px;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(17px, 1.6vw, 22px);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.whero__inner {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: clamp(6px, 1vw, 14px);
+  padding-top: 20px;
+  text-align: center;
+}
+.whero__title {
+  display: grid;
+  justify-items: center;
+  font-size: min(39vw, 30svh);
+}
+.whero__title > span {
+  display: block;
+  white-space: nowrap;
+}
+.whero__sub {
+  rotate: -3deg;
+}
+
+.wlist {
+  padding-top: clamp(120px, 22vw, 320px);
+  padding-bottom: clamp(70px, 10vw, 150px);
+}
+.wgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(56px, 8vw, 120px) clamp(28px, 5vw, 80px);
+  max-width: 1180px;
+  margin: 0 auto;
+}
+/* the right-hand column hangs lower, so the tiles are not in neat rows */
+.wtile:nth-child(even) {
+  margin-top: clamp(40px, 9vw, 130px);
+}
+.wtile:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  width: min(100%, 640px);
+  justify-self: center;
+}
+.wtile__media {
+  position: relative;
+  rotate: var(--r, 0deg);
+}
+.wtile__media .vframe {
+  border-radius: var(--sq);
+}
+.wtile__no {
+  position: absolute;
+  z-index: 2;
+  left: -10px;
+  top: -16px;
+  display: grid;
+  place-items: center;
+  width: clamp(54px, 6vw, 76px);
+  height: clamp(54px, 6vw, 76px);
+  border-radius: 50%;
+  background: var(--lime);
+  color: var(--ink);
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1;
+  rotate: -10deg;
+}
+.wtile__body {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: clamp(20px, 2.6vw, 32px);
+}
+.wtile__title {
+  color: var(--lime);
+  font-size: clamp(42px, 5.6vw, 78px);
+}
+.wtile__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wtile__tags span {
+  padding: 7px 14px 6px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 2px rgba(244, 245, 241, 0.5);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.wtile__blurb {
+  max-width: 32em;
+  color: rgba(244, 245, 241, 0.86);
+  font-size: clamp(16px, 1.3vw, 18px);
+}
+.wtile__go {
+  margin-top: 4px;
+}
+.wtile__quiet {
+  margin-top: 4px;
+  color: rgba(244, 245, 241, 0.7);
+}
+
+@media (max-width: 760px) {
+  .wgrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wtile:nth-child(even) {
+    margin-top: 0;
+  }
+}
