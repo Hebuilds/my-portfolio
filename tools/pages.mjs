@@ -124,7 +124,7 @@ function projectPage(p, i) {
     title: `${p.title}, a website by Noirgrid`,
     description,
     url,
-    image: `${URL}${p.image}`,
+    image: `${URL}${p.share}`,
     imageAlt: `${p.title}: the website`,
     jsonld: [
       {
@@ -142,7 +142,7 @@ function projectPage(p, i) {
         name: p.title,
         description: p.blurb,
         url,
-        image: `${URL}${p.image}`,
+        image: `${URL}${p.share}`,
         dateCreated: p.year,
         keywords: tagsOf(p).join(', '),
         creator: business,

@@ -9,6 +9,7 @@
  * Needs Google Chrome and ffmpeg on this machine. Nothing here ships with the site;
  * the results land in public/work/ as <id>.mp4 (looping preview), <id>.jpg (poster)
  * and <id>-s.jpg (small still).
+ * Then run `node tools/webp.mjs` for the light WebP copies the pages show.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';

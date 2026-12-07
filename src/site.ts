@@ -50,6 +50,8 @@ export interface Project {
   link: string;
   /** still picture in /public/work (also the video's first frame). '' = drawn placeholder */
   image: string;
+  /** the poster as a JPEG, for link previews (WhatsApp, Instagram, Facebook); the pages use the WebP */
+  share: string;
   /** small version of the still, used for the round project buttons on the home page */
   thumb: string;
   /** looping screen recording in /public/work. '' = still picture only */
@@ -64,11 +66,13 @@ export interface Project {
   built: string[];
 }
 
+/** the pages show the light WebP copies (made by tools/webp.mjs); link previews get the JPEG */
 const media = (id: string) => ({
-  image: `/work/${id}.jpg`,
-  thumb: `/work/${id}-s.jpg`,
+  image: `/work/${id}.webp`,
+  share: `/work/${id}.jpg`,
+  thumb: `/work/${id}-s.webp`,
   video: `/work/${id}.mp4`,
-  stills: [`/work/${id}-b.jpg`, `/work/${id}-c.jpg`] as [string, string],
+  stills: [`/work/${id}-b.webp`, `/work/${id}-c.webp`] as [string, string],
 });
 
 /*
@@ -180,7 +184,8 @@ export const projects: Project[] = [
     ],
     built: ['Painted scenes', 'A story that moves as you scroll'],
     // the recording opens on a nearly blank title card: show a painted frame first instead
-    image: '/work/rwanda-c.jpg',
+    image: '/work/rwanda-c.webp',
+    share: '/work/rwanda-c.jpg',
   },
 ];
 
@@ -200,7 +205,7 @@ export const services = [
 
 /** Extra reference pictures that are not tiles of their own. */
 export const extras: Record<string, { title: string; thumb: string }> = {
-  auction: { title: 'IBG auction room', thumb: '/work/auction-s.jpg' },
+  auction: { title: 'IBG auction room', thumb: '/work/auction-s.webp' },
 };
 
 export const budgets = ['Under 500k RWF', '500k – 1.5M RWF', '1.5M – 4M RWF', 'Above 4M RWF', 'Not sure yet'];

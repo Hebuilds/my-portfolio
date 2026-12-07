@@ -7,6 +7,7 @@
  *
  * Use --poster after dropping in your own video: put it at public/work/<id>.mp4 and run this.
  * Needs ffmpeg on this machine. Nothing here ships with the site.
+ * Then run `node tools/webp.mjs` for the light WebP copies the pages show.
  *
  *   <id>-b.jpg, <id>-c.jpg   800 px stills from one third and two thirds of the way through
  *   <id>.jpg, <id>-s.jpg     (with --poster) the first frame at 1280 px and 480 px
