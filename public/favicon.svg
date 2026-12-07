@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- the N-mark on a paper tile, so it shows on light and dark browser tabs alike -->
+  <rect width="100" height="100" rx="22" fill="#F4F5F1"/>
+  <g transform="translate(50 50) scale(0.7) translate(-50 -50)">
+    <line x1="22" y1="16" x2="78" y2="84" stroke="#0B0D12" stroke-width="22" stroke-linecap="round"/>
+    <path d="M8 66 L8 92 L32 92 Z" fill="#0B0D12" stroke="#0B0D12" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M67 8 L93 8 L93 34 Z" fill="#A6D800" stroke="#A6D800" stroke-width="7" stroke-linejoin="round"/>
+  </g>
+</svg>

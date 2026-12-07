@@ -55,9 +55,11 @@ function head({ title, description, url, image = `${URL}/brand/og.jpg`, imageAlt
     `<meta name="twitter:description" content="${esc(description)}" />`,
     `<meta name="twitter:image" content="${image}" />`,
     ...jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`),
-    '<link rel="icon" href="/brand/n-mark.svg" type="image/svg+xml" />',
+    '<link rel="icon" href="/favicon.ico" sizes="48x48" />',
+    '<link rel="icon" href="/favicon.svg" type="image/svg+xml" />',
     '<link rel="icon" href="/brand/icon-192.png" type="image/png" sizes="192x192" />',
-    '<link rel="apple-touch-icon" href="/brand/icon-192.png" />',
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
+    '<link rel="manifest" href="/site.webmanifest" />',
     '<link rel="preload" href="/fonts/BarlowCondensed-900.woff2" as="font" type="font/woff2" crossorigin />',
     '<link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />',
   ];
