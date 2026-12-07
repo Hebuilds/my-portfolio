@@ -23,6 +23,8 @@ interface Disc {
   a: number;
   va: number;
   wake: number;
+  /** how hard a shake throws this one: each a little different, so they scatter */
+  k: number;
 }
 
 /**
@@ -39,12 +41,18 @@ export function initPit(pit: HTMLElement) {
   let running = false;
   let rest = 0;
   let t = 0;
+  /** how far above the pit the footer starts: the ceiling a thrown sticker bounces off */
+  let roof = 0;
+  let visible = false;
+  /** the phone's latest shake, in m/s², and when (on the pit's clock) it stops counting */
+  const jolt = { x: 0, y: 0, z: 0, until: 0 };
 
   const layout = () => {
     W = pit.clientWidth;
     H = pit.clientHeight;
     // they wait above the top of the footer, where its curved edge hides them, and fall the whole way down
     const above = pit.offsetTop;
+    roof = above;
     discs = els.map((el, i) => {
       const r = el.offsetWidth / 2;
       return {
@@ -58,6 +66,7 @@ export function initPit(pit: HTMLElement) {
         a: (i * 47) % 360,
         va: 0,
         wake: i * 0.11,
+        k: 0.7 + ((i * 37) % 7) / 10,
       };
     });
   };
@@ -84,9 +93,19 @@ export function initPit(pit: HTMLElement) {
   const step = (dt: number) => {
     t += dt;
     let energy = 0;
+    const shaking = t < jolt.until;
     for (const d of discs) {
       if (t < d.wake) continue;
       d.vy += 2400 * dt;
+      if (shaking) {
+        // the phone jerks one way, what is inside it is left behind and goes the other
+        const f = 520 * d.k * dt;
+        d.vx += (jolt.x + jolt.z * (d.k > 1 ? 0.5 : -0.5)) * f;
+        d.vy += (jolt.y - Math.abs(jolt.z) * 0.8 - Math.abs(jolt.x) * 0.45) * f;
+        d.va += jolt.x * d.k * 14 * dt;
+        d.vx = Math.max(-2600, Math.min(2600, d.vx));
+        d.vy = Math.max(-2600, Math.min(2600, d.vy));
+      }
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       // walls and floor
@@ -96,6 +115,11 @@ export function initPit(pit: HTMLElement) {
       } else if (d.x > W - d.r) {
         d.x = W - d.r;
         d.vx = -Math.abs(d.vx) * 0.45;
+      }
+      if (d.y < d.r - roof && d.vy < 0 && dropped) {
+        // the top of the footer
+        d.y = d.r - roof;
+        d.vy = -d.vy * 0.4;
       }
       if (d.y > H - d.r) {
         d.y = H - d.r;
@@ -160,14 +184,15 @@ export function initPit(pit: HTMLElement) {
     gsap.ticker.remove(tick);
   };
 
+  let dropped = false;
   layout();
   if (env.reduced) place();
   else draw();
 
-  let dropped = false;
   new IntersectionObserver(
     (entries) => {
       const on = entries.some((e) => e.isIntersecting);
+      visible = on;
       if (env.reduced) return;
       if (on && !dropped) {
         dropped = true;
@@ -190,6 +215,80 @@ export function initPit(pit: HTMLElement) {
         start();
       }),
     );
+
+  // on a phone: shake it and the stickers are thrown around the footer, as if they were inside it
+  const hint = pit.parentElement?.querySelector<HTMLElement>('[data-shake]');
+  type Motion = { requestPermission?: () => Promise<string> };
+  const DM = (window as unknown as { DeviceMotionEvent?: Motion }).DeviceMotionEvent;
+  if (env.touch && !env.reduced && hint) {
+    // gravity, averaged out, for phones that only report movement with gravity mixed in
+    let gx = 0;
+    let gy = 0;
+    let gz = 0;
+    let felt = false;
+    const onMotion = (e: DeviceMotionEvent) => {
+      if (!dropped || !visible) return;
+      let ax: number;
+      let ay: number;
+      let az: number;
+      const a = e.acceleration;
+      if (a && a.x != null && a.y != null) {
+        ax = a.x;
+        ay = a.y;
+        az = a.z ?? 0;
+      } else {
+        const g = e.accelerationIncludingGravity;
+        if (!g || g.x == null || g.y == null) return;
+        gx += (g.x - gx) * 0.1;
+        gy += (g.y - gy) * 0.1;
+        gz += ((g.z ?? 0) - gz) * 0.1;
+        ax = g.x - gx;
+        ay = g.y - gy;
+        az = (g.z ?? 0) - gz;
+      }
+      // a phone being carried or tapped stays under this; a shake goes well over
+      if (Math.hypot(ax, ay, az) < 5) return;
+      // the sensor's axes are fixed to the phone: turn them to match a sideways screen
+      const turn = ((screen.orientation?.angle ?? 0) * Math.PI) / 180;
+      jolt.x = -(ax * Math.cos(turn) + ay * Math.sin(turn));
+      jolt.y = -ax * Math.sin(turn) + ay * Math.cos(turn);
+      jolt.z = az;
+      jolt.until = t + 0.12;
+      rest = 0;
+      start();
+      if (!felt) {
+        felt = true;
+        hint.classList.add('is-on');
+      }
+    };
+    /** a tap on the hint throws them too: a taste of it, and the fallback where there is no sensor */
+    const toss = () => {
+      if (!dropped) return;
+      discs.forEach((d, i) => {
+        d.vy = -900 - d.k * 700;
+        d.vx += (i % 2 ? 1 : -1) * (200 + d.k * 420);
+      });
+      rest = 0;
+      start();
+    };
+    const listen = () => {
+      window.removeEventListener('devicemotion', onMotion);
+      window.addEventListener('devicemotion', onMotion);
+    };
+    hint.hidden = false;
+    // most phones report their movement straight away
+    if (DM) listen();
+    hint.addEventListener('click', () => {
+      toss();
+      // iPhones only hand over the motion sensor after a tap and a yes from the visitor
+      if (felt || !DM || typeof DM.requestPermission !== 'function') return;
+      DM.requestPermission()
+        .then((answer) => {
+          if (answer === 'granted') listen();
+        })
+        .catch(() => {});
+    });
+  }
 
   let lastW = pit.clientWidth;
   window.addEventListener('resize', () => {

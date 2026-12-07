@@ -891,6 +891,44 @@ main {
     transform: scale(1.12) rotate(-8deg);
   }
 }
+/* phones only: the hint that the stickers below can be shaken about */
+.shake {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin: 18px auto 0;
+  padding: 0 18px;
+  border: 1.5px dashed rgba(166, 216, 0, 0.6);
+  border-radius: 999px;
+  color: var(--lime);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 17px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.shake[hidden] {
+  display: none;
+}
+/* a little phone, rocking */
+.shake i {
+  width: 11px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  animation: ng-rock 1.6s ease-in-out infinite;
+}
+.shake.is-on {
+  border-style: solid;
+}
+@keyframes ng-rock {
+  0%, 55%, 100% { transform: rotate(0); }
+  62%, 78% { transform: rotate(-18deg); }
+  70%, 86% { transform: rotate(18deg); }
+}
 /* the pit the service stickers tumble into */
 .pit {
   position: relative;

@@ -99,6 +99,7 @@ function footerHTML() {
     ${site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${s.label === 'TikTok' ? ICON.tiktok : ICON.instagram}</a>`).join('')}
     <a data-wa href="#" aria-label="WhatsApp">${ICON.whatsapp}</a>
   </div>
+  <button class="shake" type="button" data-shake hidden><i aria-hidden="true"></i>Shake your phone</button>
   <div class="pit" data-pit>${pit}</div>
   <p class="footer__legal">©2026 Noirgrid · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a></p>`;
 }
