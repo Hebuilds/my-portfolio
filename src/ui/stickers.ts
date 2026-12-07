@@ -43,6 +43,8 @@ export function initPit(pit: HTMLElement) {
   const layout = () => {
     W = pit.clientWidth;
     H = pit.clientHeight;
+    // they wait above the top of the footer, where its curved edge hides them, and fall the whole way down
+    const above = pit.offsetTop;
     discs = els.map((el, i) => {
       const r = el.offsetWidth / 2;
       return {
@@ -50,7 +52,7 @@ export function initPit(pit: HTMLElement) {
         r,
         // spread across the width, stacked above the pit, each released a beat after the last
         x: W * ((i + 0.5) / els.length) + (i % 2 ? 18 : -18),
-        y: -r - 40 - (i % 3) * 60,
+        y: -above - r - (i % 3) * 70,
         vx: (i % 2 ? -1 : 1) * (40 + i * 22),
         vy: 0,
         a: (i * 47) % 360,

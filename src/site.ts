@@ -24,15 +24,12 @@ export const site = {
   web3formsKey: '',
 
   /**
-   * The Google Business Profile ('noirgrid', Software company). `profile` opens it on Google Maps;
-   * `review` opens Google's "write a review" box for it. Leave either '' to hide its links.
+   * Google's own "write a review" link for the Noirgrid business profile (visitors sign in to
+   * Google, then the review box opens). Leave '' to hide the review banner and link.
+   * There is deliberately no map link anywhere on the site: the profile's pin is a home address.
    */
   google: {
-    profile: 'https://maps.google.com/?cid=2724946916028495806',
-    // Google's own review link for this profile's Place ID (visitors sign in to Google, then the review box opens)
     review: 'https://search.google.com/local/writereview?placeid=ChIJ5RPnT5WHUUMRvresYcj00CU',
-    category: 'Software company',
-    hours: 'Open 24 hours',
   },
 
   socials: [

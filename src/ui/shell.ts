@@ -11,7 +11,6 @@ const ICON = {
     '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h14a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6zm0 2.600A3.400 3.400 0 0 0 5.600 9v14A3.400 3.400 0 0 0 9 26.400h14a3.400 3.400 0 0 0 3.400-3.400V9A3.400 3.400 0 0 0 23 5.600H9zm7 3.900a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zm0 2.600a3.900 3.900 0 1 0 0 7.800 3.900 3.900 0 0 0 0-7.800zm7.200-4.800a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z"/></svg>',
   tiktok:
     '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 3c.4 3.300 2.300 5.300 5.500 5.600v4.100c-2 .1-3.800-.5-5.500-1.600v8.400c0 4.400-3.300 7.500-7.500 7.500S6 23.900 6 19.800c0-4.400 3.800-7.800 8.300-7.200v4.300c-1.900-.5-3.900.8-3.900 2.900 0 1.800 1.400 3.100 3.100 3.100 1.900 0 3.200-1.300 3.200-3.400V3H21z"/></svg>',
-  pin: '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M16 2.500c-5.200 0-9.500 4.200-9.500 9.400 0 6.900 9.500 17.600 9.500 17.600s9.500-10.700 9.500-17.600c0-5.200-4.300-9.400-9.500-9.400zm0 13a3.600 3.600 0 1 1 0-7.200 3.600 3.600 0 0 1 0 7.200z"/></svg>',
 };
 
 const LOGO_DARK = '<img src="/brand/02_noirgrid_dark_horizontal.png" alt="Noirgrid" width="3000" height="750" />';
@@ -22,7 +21,7 @@ const sheetHTML = `
     <nav class="sheet__nav" aria-label="Site">
       <a href="/">Home</a>
       <a href="/work/">All work</a>
-      <a data-google href="#" target="_blank" rel="noopener">Maps</a>
+      <a data-wa href="#">WhatsApp</a>
     </nav>
     <div class="sheet__body">
     <h2 class="sheet__title d">Book a website</h2>
@@ -80,7 +79,7 @@ function ctaHTML() {
 
 function footerHTML() {
   const rims = ['NOIRGRID • MADE IN KIGALI • NOIRGRID • MADE IN KIGALI •', 'DESIGN • BUILD • LAUNCH • DESIGN • BUILD • LAUNCH •'];
-  const looks = ['', 'sticker--paper', '', 'sticker--paper', '', 'sticker--paper'];
+  const looks = ['sticker--ink', 'sticker--paper', '', 'sticker--ink', 'sticker--paper', ''];
   const pit = services
     .map((s, i) => sticker(esc(s.short), rims[i % 2], looks[i % looks.length], `data-book data-pick="${esc(s.id)}" role="button" tabindex="0" aria-label="Book: ${esc(s.title)}" style="--k:${[1.08, 0.96, 1.14, 0.94, 1.06, 1][i % 6]}"`))
     .join('');
@@ -99,10 +98,50 @@ function footerHTML() {
   <div class="footer__socials">
     ${site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${s.label === 'TikTok' ? ICON.tiktok : ICON.instagram}</a>`).join('')}
     <a data-wa href="#" aria-label="WhatsApp">${ICON.whatsapp}</a>
-    <a data-google href="#" target="_blank" rel="noopener" aria-label="Noirgrid on Google Maps">${ICON.pin}</a>
   </div>
   <div class="pit" data-pit>${pit}</div>
   <p class="footer__legal">©2026 Noirgrid · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a></p>`;
+}
+
+const STAR = '<svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z"/></svg>';
+
+/**
+ * A small note that pops up beside the WhatsApp button once a visitor has reached the very
+ * end of the page: it asks for five stars and opens Google's review box for Noirgrid.
+ * It can be closed, and then stays away for the rest of the visit.
+ */
+function mountReview() {
+  const end = document.querySelector<HTMLElement>('.footer__legal');
+  if (!site.google.review || !end) return;
+  const KEY = 'ng-review';
+  try {
+    if (sessionStorage.getItem(KEY)) return;
+  } catch {
+    /* private mode: just show it */
+  }
+  const note = document.createElement('div');
+  note.className = 'rate';
+  note.innerHTML = `
+    <a class="rate__go" data-google-review href="#" target="_blank" rel="noopener">
+      <span class="rate__stars" aria-hidden="true">${STAR.repeat(5)}</span>
+      <span class="rate__ask">Like what you see?</span>
+      <b>Give us 5 stars on Google</b>
+    </a>
+    <button class="rate__x" type="button" aria-label="Hide this note">×</button>`;
+  document.body.appendChild(note);
+  const done = () => {
+    try {
+      sessionStorage.setItem(KEY, '1');
+    } catch {
+      /* private mode */
+    }
+    note.classList.remove('is-on');
+    window.setTimeout(() => note.remove(), 600);
+  };
+  note.querySelector('.rate__x')!.addEventListener('click', done);
+  // once they have gone to leave a review there is no need to ask again
+  note.querySelector('.rate__go')!.addEventListener('click', () => window.setTimeout(done, 400));
+  new IntersectionObserver((entries) => note.classList.toggle('is-on', entries.some((e) => e.isIntersecting)), { threshold: 0.6 }).observe(end);
 }
 
 /**
@@ -130,6 +169,8 @@ export function mountShell() {
 
   const sheet = document.createElement('div');
   sheet.className = 'sheet';
+  // the page's eased scrolling must leave the wheel alone in here, or the form cannot be scrolled
+  sheet.setAttribute('data-lenis-prevent', '');
   sheet.setAttribute('aria-hidden', 'true');
   sheet.innerHTML = sheetHTML;
   document.body.appendChild(sheet);
@@ -189,5 +230,6 @@ export function mountShell() {
 
   const pit = document.querySelector<HTMLElement>('[data-pit]');
   if (pit) initPit(pit);
+  mountReview();
   if (env.touch) html.classList.add('is-touch');
 }

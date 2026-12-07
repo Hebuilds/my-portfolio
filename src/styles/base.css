@@ -370,10 +370,35 @@ main {
 .sheet__body {
   flex: 1;
   min-height: 0;
+  /* stops short of the rounded bottom corners, so the scrollbar never runs into them */
+  margin-bottom: calc(var(--sq) * 0.55);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 22px clamp(18px, 4vw, 44px) 28px;
+  padding: 22px clamp(18px, 4vw, 44px) 12px;
+  scrollbar-gutter: stable;
+}
+/* a slim, quiet scrollbar */
+.sheet__body::-webkit-scrollbar {
+  width: 12px;
+}
+.sheet__body::-webkit-scrollbar-track {
+  margin-top: 8px;
+  background: transparent;
+}
+.sheet__body::-webkit-scrollbar-thumb {
+  border: 4px solid transparent;
+  border-radius: 999px;
+  background: rgba(11, 13, 18, 0.32) padding-box;
+}
+.sheet__body::-webkit-scrollbar-thumb:hover {
+  background: rgba(11, 13, 18, 0.6) padding-box;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .sheet__body {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(11, 13, 18, 0.35) transparent;
+  }
 }
 .sheet__nav a {
   display: inline-flex;
@@ -560,9 +585,15 @@ main {
   text-underline-offset: 3px;
 }
 
-/* ---------- Stickers: round labels, like the face of a roll ---------- */
+/* ---------- Stickers: round badges cut from the same cloth as the N-mark badge ----------
+   A coloured ring with words running round it, and a core in the opposite colour holding the name.
+   Three skins: lime ring + ink core, paper ring + ink core, ink ring + lime core. */
 .sticker {
   --s: 150px;
+  --ring: var(--lime);
+  --ring-text: var(--ink);
+  --core: var(--ink);
+  --core-text: var(--lime);
   position: relative;
   flex: none;
   display: grid;
@@ -570,18 +601,28 @@ main {
   width: var(--s);
   height: var(--s);
   border-radius: 50%;
-  background: var(--lime);
-  color: var(--ink);
+  background: var(--ring);
+  color: var(--ring-text);
   text-align: center;
-  box-shadow: inset 0 0 0 calc(var(--s) * 0.05) rgba(11, 13, 18, 0.12);
+  /* a fine printed line just inside the edge */
+  box-shadow: inset 0 0 0 calc(var(--s) * 0.022) var(--ring), inset 0 0 0 calc(var(--s) * 0.03) var(--ring-text);
 }
 .sticker--paper {
-  background: var(--paper);
+  --ring: var(--paper);
+  --core-text: var(--paper);
 }
 .sticker--ink {
-  background: var(--ink);
-  color: var(--lime);
-  box-shadow: inset 0 0 0 calc(var(--s) * 0.05) rgba(244, 245, 241, 0.14);
+  --ring: var(--ink);
+  --ring-text: var(--lime);
+  --core: var(--lime);
+  --core-text: var(--ink);
+}
+.sticker::before {
+  content: '';
+  position: absolute;
+  inset: 15.5%;
+  border-radius: 50%;
+  background: var(--core);
 }
 .sticker svg {
   position: absolute;
@@ -592,18 +633,96 @@ main {
 .sticker svg text {
   font-family: var(--display);
   font-weight: 900;
-  font-size: 13.5px;
+  font-size: 12.5px;
   letter-spacing: 0.16em;
   fill: currentColor;
 }
 .sticker b {
   position: relative;
-  width: 70%;
+  width: 62%;
+  color: var(--core-text);
   font-family: var(--display);
   font-weight: 900;
-  font-size: calc(var(--s) * 0.165);
-  line-height: 0.86;
+  font-size: calc(var(--s) * 0.15);
+  line-height: 0.88;
   text-transform: uppercase;
+}
+
+/* ---------- The note asking for a Google review (appears at the very end of the page) ---------- */
+.rate {
+  position: fixed;
+  z-index: 54;
+  right: max(14px, calc(var(--gutter) - 8px));
+  bottom: calc(16px + 62px + 12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  align-items: stretch;
+  max-width: calc(100vw - 28px);
+  /* a speech bubble: the tight corner points at the WhatsApp button below it */
+  border-radius: 22px 22px 6px 22px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px) scale(0.86) rotate(4deg);
+  transform-origin: 100% 100%;
+  transition: opacity 0.3s, transform 0.55s var(--ease-back), visibility 0s 0.55s;
+}
+.rate.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s, transform 0.55s var(--ease-back), visibility 0s;
+}
+.sheet-open .rate {
+  opacity: 0;
+  pointer-events: none;
+}
+.rate__go {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 12px 4px 12px 16px;
+}
+.rate__stars {
+  display: inline-flex;
+  gap: 3px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--ink);
+}
+.rate__stars svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--lime);
+}
+.rate__ask {
+  font-size: 13px;
+  line-height: 1.1;
+}
+.rate__go b {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 21px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.rate__x {
+  flex: none;
+  align-self: flex-start;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+  line-height: 1;
+}
+@media (hover: hover) {
+  .rate__go:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 
 /* ---------- The logo, on an ink chip so it reads on lime ---------- */
@@ -856,6 +975,10 @@ main {
     height: 100dvh;
     border-radius: 0;
   }
+  .sheet__body {
+    margin-bottom: 0;
+    padding-bottom: 28px;
+  }
   .sheet__nav {
     gap: 6px;
     padding-right: 112px;
@@ -904,6 +1027,21 @@ main {
   .pit {
     height: 250px;
   }
+  /* on a phone the review note sits beside the WhatsApp button, not above it, so the stickers stay in view */
+  .rate {
+    right: 86px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    max-width: calc(100vw - 100px);
+  }
+  .rate__go {
+    padding: 10px 0 10px 14px;
+  }
+  .rate__ask {
+    display: none;
+  }
+  .rate__go b {
+    font-size: 18px;
+  }
   /* keep clear of the WhatsApp button in the corner */
   .footer__legal {
     padding-right: 84px;
@@ -917,6 +1055,7 @@ main {
   .fab,
   .sheet__panel,
   .sheet__scrim,
+  .rate,
   .vframe video,
   .chip span {
     transition: none;

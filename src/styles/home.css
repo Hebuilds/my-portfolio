@@ -474,7 +474,7 @@
   --s: clamp(92px, 12vw, 150px);
 }
 .feat__visit .sticker b {
-  font-size: calc(var(--s) * 0.22);
+  font-size: calc(var(--s) * 0.2);
 }
 @media (hover: hover) {
   .feat__visit:hover {

@@ -27,7 +27,7 @@ npm run build      # production build in dist/
 | Email | `site.email` (empty = hidden) |
 | Email delivery of bookings | `site.web3formsKey` — paste the free key from web3forms.com |
 | Instagram, TikTok… | `site.socials` |
-| Google Maps and "Review on Google" links | `site.google` — also update the structured data at the top of `index.html` if the phone, hours or links change |
+| The "Give us 5 stars on Google" note and the review link in the footer | `site.google.review` (empty = hidden). There is no map link on the site on purpose. |
 | Projects (title, tags, description) | `projects` |
 | A project's live link | `link` on that project (leave `''` and it shows no link) |
 | **Which three projects are on the home page** | `featured: true` on those projects |

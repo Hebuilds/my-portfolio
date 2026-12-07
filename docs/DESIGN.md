@@ -57,7 +57,9 @@ descriptions and the form's help text.
 - **Dip** (`.dip`): the band above bulges down into the next one in a wide arc.
 - **Tape** (`.tape`): a translucent strip across the top of anything stuck to the page.
 - **Squircle corners** (`--sq`): every picture and card.
-- **Sticker** (`.sticker`): a round label with text running round the rim.
+- **Sticker** (`.sticker`): a round badge in the family of the N-mark badge: a coloured ring with words
+  running round it and a core in the opposite colour holding the name. Three skins (lime ring,
+  paper ring, ink ring with a lime core); never a flat lime disc.
 - **Tilt**: papers, pictures and buttons sit a few degrees off straight. Hover or tap turns
   them the other way with a small overshoot (`--ease-back`).
 
@@ -87,7 +89,8 @@ tile with its recording, tags, description and a **Visit site** button (a projec
 `link` shows none), then the same call to action and footer.
 
 **Always in reach, on both pages:** the **BOOK ME** tab (top right) and the round
-**WhatsApp** button (bottom right).
+**WhatsApp** button (bottom right). At the very end of a page a small note pops up above the
+WhatsApp button asking for five stars on Google; it opens Google's review box and can be closed.
 
 ## 6. Phone rules
 
@@ -122,3 +125,5 @@ two small texture tiles and the logo. Recordings load only when one is about to 
 - Start a video by itself on a phone.
 - Add a project to the home page without taking one off (three is the number).
 - Show the clothing project under any other name than "Clothing brand", or link it.
+- Link to Google Maps, show a map, or put an address or coordinates anywhere (page or
+  structured data): the business profile's pin is a home address. City name only.
