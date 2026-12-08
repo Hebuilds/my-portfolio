@@ -498,18 +498,36 @@ export function initSound() {
     if (chip) play('pick', { note: noteOf(chip) });
   });
 
-  // ---- the sound button, bottom left ----
+  // ---- the sound button, bottom left: a quiet line, flat when off, a short zigzag when on ----
+  // (the shapes also live in base.css, which eases between them; the attribute is for browsers that cannot)
+  const FLAT = 'M2 8 L5 8 L8.5 8 L12 8 L15.5 8 L19 8 L22 8';
+  const ZIG = 'M2 8 L5 4.5 L8.5 11.5 L12 4.5 L15.5 11.5 L19 4.5 L22 8';
   const btn = document.createElement('button');
   btn.className = 'snd';
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Sound');
-  btn.innerHTML = '<i></i><i></i><i></i><span aria-hidden="true"></span>';
+  btn.innerHTML = `<svg viewBox="0 0 24 16" aria-hidden="true"><path d="${FLAT}"/></svg><span aria-hidden="true"></span>`;
+  const line = btn.querySelector('path')!;
   const label = btn.querySelector('span')!;
   const show = () => {
     btn.setAttribute('aria-pressed', String(on));
-    btn.classList.toggle('is-off', !on);
+    line.setAttribute('d', on ? ZIG : FLAT);
     label.textContent = on ? 'Sound on' : 'Sound off';
   };
+  // the line is ink while a lime band is behind it, paper over the dark ones
+  const lime = document.querySelectorAll('.band--lime');
+  if (lime.length) {
+    const behind = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.isIntersecting ? behind.add(e.target) : behind.delete(e.target);
+        btn.classList.toggle('on-lime', behind.size > 0);
+      },
+      // a thin strip across the screen at the button's height
+      { rootMargin: '-91% 0px -5% 0px' },
+    );
+    lime.forEach((el) => io.observe(el));
+  }
   btn.addEventListener('click', () => {
     if (on) {
       play('off');

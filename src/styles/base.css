@@ -321,79 +321,76 @@ main {
   pointer-events: none;
 }
 
-/* ---------- Sound on/off: the WhatsApp button's quiet sibling, bottom left ---------- */
+/* ---------- Sound on/off: a quiet line in the bottom-left corner ---------- */
+/* flat when off, a short rounded zigzag when on; ink over the lime bands, paper over the dark ones */
 .snd {
   position: fixed;
   z-index: 55;
-  left: max(14px, calc(var(--gutter) - 8px));
-  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: var(--ink);
-  border: 3px solid var(--paper);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  transition: transform 0.5s var(--ease-back), opacity 0.3s;
+  left: max(6px, calc(var(--gutter) - 14px));
+  bottom: calc(25px + env(safe-area-inset-bottom, 0px));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  transition: opacity 0.3s, color 0.4s;
 }
-/* three bars, still until a sound plays, then they bounce (no frames spent while quiet) */
-.snd i {
-  width: 3px;
+/* over the dark bands it inverts what is behind it, so it still shows when a paper card drifts under */
+.snd:not(.on-lime) {
+  mix-blend-mode: difference;
+}
+.snd.on-lime {
+  color: var(--ink);
+}
+.snd svg {
+  width: 24px;
   height: 16px;
-  border-radius: 2px;
-  background: var(--lime);
-  transform: scaleY(0.45);
-  transition: transform 0.3s var(--ease-out), opacity 0.3s;
+  overflow: visible;
+  opacity: 0.7;
+  transition: opacity 0.3s;
 }
-.snd i:nth-child(2) {
-  transform: scaleY(0.85);
+.snd[aria-pressed='false'] svg {
+  opacity: 0.5;
 }
-.snd i:nth-child(3) {
-  transform: scaleY(0.6);
+.snd path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  d: path('M2 8 L5 8 L8.5 8 L12 8 L15.5 8 L19 8 L22 8');
+  transition: d 0.55s var(--ease-back);
 }
-.snd.is-live i {
-  animation: ng-eq 0.32s ease-in-out infinite alternate;
+.snd[aria-pressed='true'] path {
+  d: path('M2 8 L5 4.5 L8.5 11.5 L12 4.5 L15.5 11.5 L19 4.5 L22 8');
 }
-.snd.is-live i:nth-child(2) {
-  animation-delay: -0.12s;
-  animation-duration: 0.26s;
+/* while a sound plays, the zigzag ripples */
+.snd[aria-pressed='true'].is-live path {
+  animation: ng-wave 0.28s ease-in-out infinite alternate;
 }
-.snd.is-live i:nth-child(3) {
-  animation-delay: -0.2s;
-  animation-duration: 0.38s;
+@keyframes ng-wave {
+  from { d: path('M2 8 L5 4.5 L8.5 11.5 L12 4.5 L15.5 11.5 L19 4.5 L22 8'); }
+  to { d: path('M2 8 L5 11.5 L8.5 4.5 L12 11.5 L15.5 4.5 L19 11.5 L22 8'); }
 }
-@keyframes ng-eq {
-  from { transform: scaleY(0.25); }
-  to { transform: scaleY(1); }
-}
-.snd.is-off i {
-  transform: scaleY(0.18);
-  opacity: 0.6;
-}
+/* on hover, a small plain word beside it (it takes the line's colour) */
 .snd span {
   position: absolute;
-  left: calc(100% + 10px);
+  left: calc(100% - 4px);
   top: 50%;
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--paper);
-  color: var(--ink);
   font-family: var(--display);
   font-weight: 900;
-  font-size: 14px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
   opacity: 0;
-  transform: translate(-8px, -50%);
+  transform: translate(-6px, -50%);
   transition: opacity 0.25s, transform 0.4s var(--ease-out);
   pointer-events: none;
 }
 @media (hover: hover) {
-  .snd:hover {
-    transform: scale(1.08) rotate(6deg);
+  .snd:hover svg {
+    opacity: 1;
   }
   .snd:hover span {
     opacity: 1;
@@ -1179,7 +1176,7 @@ main {
     right: 86px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     /* between the sound button (left) and the WhatsApp button (right) */
-    max-width: calc(100vw - 162px);
+    max-width: calc(100vw - 146px);
   }
   .rate__go {
     padding: 10px 0 10px 14px;
@@ -1194,7 +1191,7 @@ main {
   }
   /* keep clear of the WhatsApp button and the sound button in the corners */
   .footer__legal {
-    padding-left: 68px;
+    padding-left: 52px;
     padding-right: 84px;
     text-align: left;
   }
@@ -1210,10 +1207,10 @@ main {
   .vframe video,
   .chip span,
   .snd,
-  .snd i {
+  .snd path {
     transition: none;
   }
-  .snd.is-live i {
+  .snd[aria-pressed='true'].is-live path {
     animation: none;
   }
 }
