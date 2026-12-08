@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { env, lerp, pageLeft, pageTop, smooth } from '../core/env';
+import { clamp, env, lerp, pageLeft, pageTop, smooth } from '../core/env';
 import { play } from '../core/sound';
 
 const MARK = (bar: string, tri: string, accent: string) => `
@@ -30,11 +30,8 @@ const face = (id: string, disc: string, text: string, core: string, mark: string
  * It starts on the edge of the hero and, as you scroll, tumbles down across the desk and
  * comes to rest beside the work.
  *
- * On a phone the finger's scroll runs on its own thread, ahead of any script, so a badge
- * moved down the page from script would judder on a fast flick. There, while it travels,
- * it floats in a layer fixed to the screen (where it barely moves, because it travels down
- * with the page), and its progress glides toward the scroll every frame rather than
- * jumping with each scroll event. Before and after the trip it is part of the page again.
+ * On a phone the route is handed to the browser's own scroll engine (see below), because
+ * nothing moved by script can keep up with a finger.
  */
 export function initBadge(): { enter: () => void } | null {
   const host = document.querySelector<HTMLElement>('[data-badge]');
@@ -80,43 +77,35 @@ export function initBadge(): { enter: () => void } | null {
     sway = W * (env.small ? 0.26 : 0.3);
   };
 
-  /**
-   * p: how far along the trip; scroll: the page scroll, used only while it floats (phones);
-   * turn: how far along the tumble (phones let the spin glide behind the scroll)
-   */
-  let lastP = -1;
-  let lastY = NaN;
-  let floating = false;
-  const place = (p: number, scroll = 0, turn = p) => {
-    const float = env.touch && p > 0 && p < 1;
-    const e = smooth(0, 1, p);
+  /** Where the badge is, p of the way along its trip (0 = on the hero, 1 = landed). */
+  const pose = (p: number) => {
     // down the page, weaving from side to side, the weave dying out as it nears home
     const weave = Math.sin(p * Math.PI * 2.6) * sway * (1 - smooth(0.7, 1, p));
-    const x = lerp(0, xEnd, smooth(0.72, 1, p)) + weave;
-    // while it floats it is placed on the screen, so the page's own scroll is taken off
-    const y = (yEnd - y0) * e - (float ? scroll : 0);
-    if (turn === lastP && y === lastY && float === floating) return;
-    if (float !== floating) {
-      floating = float;
-      host.style.position = float ? 'fixed' : '';
-    }
-    lastY = y;
-    const s = lerp(1, endScale, smooth(0.55, 1, p));
-    // one transform, written by hand: move first, then shrink in place
-    host.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
-    if (turn === lastP) return;
-    lastP = turn;
     // tumbling as it goes, then settling face-on with a slight lean
-    const settle = smooth(0.82, 1, turn);
-    const ry = lerp(turn * 1010, 1080, settle);
-    const rx = lerp(18 + Math.sin(turn * 9) * 34, 10, settle);
-    const rz = lerp(-12 + turn * -150, -8, settle);
-    spin.style.transform = `rotateZ(${rz.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-    shadow.style.opacity = String(0.22 * (1 - settle * 0.4));
+    const settle = smooth(0.82, 1, p);
+    return {
+      x: lerp(0, xEnd, smooth(0.72, 1, p)) + weave,
+      // how far below its starting place on the page
+      y: (yEnd - y0) * smooth(0, 1, p),
+      s: lerp(1, endScale, smooth(0.55, 1, p)),
+      ry: lerp(p * 1010, 1080, settle),
+      rx: lerp(18 + Math.sin(p * 9) * 34, 10, settle),
+      rz: lerp(-12 + p * -150, -8, settle),
+      shade: 0.22 * (1 - settle * 0.4),
+    };
   };
-  const reset = () => {
-    lastP = -1;
-    lastY = NaN;
+  const move = (x: number, y: number, s: number) => `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${s.toFixed(3)})`;
+  const turnTo = (q: { rz: number; rx: number; ry: number }) => `rotateZ(${q.rz.toFixed(2)}deg) rotateX(${q.rx.toFixed(2)}deg) rotateY(${q.ry.toFixed(2)}deg)`;
+
+  /** set it by hand at p (computers, and phones too old for the scroll engine to drive it) */
+  let lastP = -1;
+  const place = (p: number) => {
+    if (p === lastP) return;
+    lastP = p;
+    const q = pose(p);
+    host.style.transform = move(q.x, q.y, q.s);
+    spin.style.transform = turnTo(q);
+    shadow.style.opacity = String(q.shade);
   };
 
   measure();
@@ -130,15 +119,36 @@ export function initBadge(): { enter: () => void } | null {
       play('land');
     }
   };
+
+  /** run fn when the layout changes: after the page re-measures itself, and when a phone is turned */
+  const onRelayout = (fn: () => void) => {
+    ScrollTrigger.addEventListener('refresh', fn);
+    let w = window.innerWidth;
+    let timer = 0;
+    const later = () => {
+      // (a phone's address bar sliding away changes only the height: that is not a new layout)
+      if (window.innerWidth === w) return;
+      w = window.innerWidth;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(fn, 280);
+    };
+    window.addEventListener('resize', later);
+    window.addEventListener('orientationchange', () => window.setTimeout(later, 120));
+  };
+
+  const force = import.meta.env.DEV ? new URLSearchParams(location.search).get('badge') : null;
+  const engine = force !== 'js' && typeof CSS !== 'undefined' && CSS.supports('animation-timeline: scroll()');
+
   if (env.reduced) {
     // no travel: it simply waits at its landing spot
     place(1);
     window.addEventListener('resize', () => {
       measure();
-      reset();
+      lastP = -1;
       place(1);
     });
-  } else if (!env.touch) {
+  } else if (!env.touch && force !== 'css') {
+    // with a mouse the page's scroll is eased by script, so script places the badge too
     ScrollTrigger.create({
       trigger: document.documentElement,
       start: 0,
@@ -148,7 +158,7 @@ export function initBadge(): { enter: () => void } | null {
       invalidateOnRefresh: true,
       onRefresh: (self) => {
         measure();
-        reset();
+        lastP = -1;
         place(self.progress);
       },
       onUpdate: (self) => {
@@ -156,27 +166,127 @@ export function initBadge(): { enter: () => void } | null {
         landing(self.progress, self.direction > 0);
       },
     });
-  } else {
-    // phones: every frame the floating badge is placed exactly for the scroll the screen shows
-    // (it travels with the page, so on screen it barely moves and nothing can lag), while its
-    // spin glides toward the scroll, so a fast flick is a quick, smooth tumble instead of jumps
-    let shown = 0;
-    ScrollTrigger.addEventListener('refresh', () => {
+  } else if (engine) {
+    /*
+     * Phones. A finger's scroll is drawn by the browser's scroll engine, on its own thread;
+     * script only hears where the page is a frame or two later. Anything script moves during
+     * a scroll therefore trails the page, and jumps to catch up on a fast flick — worst at the
+     * start of the trip, where the badge must keep pace with the page exactly.
+     *
+     * So here script does not move the badge at all. Its whole route is written out once as
+     * keyframes and tied to the scroll position itself (a scroll-driven animation): the same
+     * engine that scrolls the page moves and turns the badge, in the same frame, at any speed.
+     */
+    const sheet = document.createElement('style');
+    document.head.appendChild(sheet);
+    const STEPS = 96;
+    const write = () => {
+      let go = '';
+      let turn = '';
+      let shade = '';
+      for (let i = 0; i <= STEPS; i++) {
+        const q = pose(i / STEPS);
+        const at = `${((i / STEPS) * 100).toFixed(3)}%`;
+        go += `${at}{transform:${move(q.x, q.y, q.s)}}`;
+        turn += `${at}{transform:${turnTo(q)}}`;
+        shade += `${at}{opacity:${q.shade.toFixed(3)}}`;
+      }
+      sheet.textContent =
+        `@keyframes ng-badge-go{${go}}@keyframes ng-badge-turn{${turn}}@keyframes ng-badge-shade{${shade}}` +
+        `.badge.is-driven,.badge.is-driven .badge__spin,.badge.is-driven .badge__shadow{` +
+        `animation-duration:auto;animation-timing-function:linear;animation-fill-mode:both;` +
+        `animation-timeline:scroll(root block);animation-range:0px ${Math.round(dist)}px}` +
+        `.badge.is-driven{animation-name:ng-badge-go}` +
+        `.badge.is-driven .badge__spin{animation-name:ng-badge-turn}` +
+        `.badge.is-driven .badge__shadow{animation-name:ng-badge-shade}`;
+    };
+    host.style.transform = '';
+    spin.style.transform = '';
+    shadow.style.opacity = '';
+    write();
+    host.classList.add('is-driven');
+    const again = () => {
       measure();
-      reset();
-    });
-    window.addEventListener('orientationchange', () => window.setTimeout(() => (measure(), reset()), 300));
+      write();
+    };
+    onRelayout(again);
+    // the landing sound only needs to know roughly when; it moves nothing
+    let prev = window.scrollY;
+    window.addEventListener(
+      'scroll',
+      () => {
+        const s = window.scrollY;
+        landing(s / dist, s > prev);
+        prev = s;
+      },
+      { passive: true },
+    );
+  } else {
+    /*
+     * Phones whose browser cannot tie an animation to the scroll (iPhones before iOS 26).
+     * Script has to place the badge, and script is always a little behind the finger, so the
+     * aim is for that never to show as a jump. Standing still (on the hero, or landed) the
+     * badge is simply part of the page. While it travels it floats on the screen and glides
+     * toward where it should be: a hard flick makes it sweep across smoothly, never jump.
+     */
+    let floating = false;
+    let ox = 0;
+    let oy = 0;
+    let turn = 0;
+    const again = () => {
+      measure();
+      lastP = -1;
+    };
+    onRelayout(again);
     const frame = (_t: number, deltaMs: number) => {
       const scroll = window.scrollY;
-      const target = Math.min(1, Math.max(0, scroll / dist));
-      const dt = Math.min(0.05, deltaMs / 1000);
-      const before = shown;
-      shown += (target - shown) * (1 - Math.exp(-dt * 11));
-      if (Math.abs(target - shown) < 0.0004) shown = target;
-      // far past the landing spot with nothing left to do: no work at all
-      if (shown === 1 && before === 1 && !floating && scroll > dist + window.innerHeight * 2) return;
-      place(target, scroll, shown);
-      landing(target, shown > before);
+      const p = clamp(scroll / dist);
+      const travelling = p > 0 && p < 1;
+      const q = pose(p);
+      if (!floating) {
+        if (!travelling) {
+          // part of the page: the browser scrolls it, nothing to do unless something changed
+          if (p !== lastP) {
+            place(p);
+            ox = q.x;
+            oy = q.y;
+            turn = p;
+          }
+          return;
+        }
+        // lift off: from exactly where it is on the screen right now
+        floating = true;
+        host.style.position = 'fixed';
+        oy -= scroll;
+      }
+      const k = 1 - Math.exp(-Math.min(0.05, deltaMs / 1000) * 13);
+      const tx = q.x;
+      const ty = q.y - scroll;
+      ox += (tx - ox) * k;
+      oy += (ty - oy) * k;
+      const was = turn;
+      turn += (p - turn) * k;
+      if (!travelling) {
+        // set it back down into the page once it has arrived (or both it and its place are out of sight)
+        const H = window.innerHeight;
+        const out = (y: number) => y0 + y < -size || y0 + y > H + size;
+        if ((Math.abs(tx - ox) < 0.6 && Math.abs(ty - oy) < 0.6) || (out(ty) && out(oy))) {
+          floating = false;
+          host.style.position = '';
+          lastP = -1;
+          place(p);
+          ox = q.x;
+          oy = q.y;
+          turn = p;
+          return;
+        }
+      }
+      const t = pose(turn);
+      host.style.transform = move(ox, oy, t.s);
+      spin.style.transform = turnTo(t);
+      shadow.style.opacity = String(t.shade);
+      lastP = -1;
+      landing(turn, turn > was);
     };
     gsap.ticker.add(frame);
     // development only: step frames by hand where the preview pane doesn't animate

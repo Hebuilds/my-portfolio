@@ -96,6 +96,12 @@ WhatsApp button asking for five stars on Google; it opens Google's review box an
 
 - **No WebGL, no canvas.** Everything is HTML and CSS moved with `transform` and `opacity`.
   The badge is two printed faces and forty rim panels in CSS 3D.
+- **On phones, nothing that moves with the scroll is moved by script.** A finger's scroll is drawn by
+  the browser's scroll engine; script hears about it a frame or two late, so a script-placed
+  element trails the page and jumps on a fast flick. The badge's whole route is written once as
+  keyframes and tied to the scroll position (`animation-timeline: scroll()`), so the scroll
+  engine moves it. Browsers without that (iPhones before iOS 26) get a floating, gliding
+  fallback. Apply the same rule to anything new that travels with the scroll.
 - **Phones scroll natively.** Eased scrolling (Lenis) is switched on only for a mouse.
 - **Sideways words use `position: sticky`** and one transform on one row; the browser does
   the pinning. The row is smaller on a phone so two or three letters are on screen at once,
