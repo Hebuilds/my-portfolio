@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { env, esc } from '../core/env';
+import { play } from '../core/sound';
 import { projects } from '../site';
 import { dropIn, splitLetters } from './letters';
 import { sticker } from './stickers';
@@ -84,7 +85,10 @@ export function initFeatured() {
 
   const go = (next: number, dir = 1) => {
     const i = (next + list.length) % list.length;
-    if (i === index || busy) return;
+    if (i === index) return play('press');
+    if (busy) return;
+    // air moving the way the slide goes (not for the first one, set as the page opens)
+    if (index >= 0) play('swish', { dir });
     if (index < 0 || env.reduced) {
       index = i;
       return fill(i);

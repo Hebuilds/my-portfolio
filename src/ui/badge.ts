@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { env, lerp, pageLeft, pageTop, smooth } from '../core/env';
+import { play } from '../core/sound';
 
 const MARK = (bar: string, tri: string, accent: string) => `
   <g transform="translate(62 62) scale(0.76)" stroke-linejoin="round" stroke-linecap="round">
@@ -93,6 +94,8 @@ export function initBadge(): { enter: () => void } | null {
   measure();
   place(0);
 
+  /** it lands with a soft wooden tok, once a visit */
+  let landed = false;
   if (!env.reduced) {
     ScrollTrigger.create({
       trigger: document.documentElement,
@@ -106,7 +109,13 @@ export function initBadge(): { enter: () => void } | null {
         last = -1;
         place(self.progress);
       },
-      onUpdate: (self) => place(self.progress),
+      onUpdate: (self) => {
+        place(self.progress);
+        if (!landed && self.progress > 0.985 && self.direction > 0) {
+          landed = true;
+          play('land');
+        }
+      },
     });
   } else {
     // no travel: it simply waits at its landing spot

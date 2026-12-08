@@ -1,6 +1,7 @@
 import { inject } from '@vercel/analytics';
 import { env, esc } from '../core/env';
 import { lockScroll } from '../core/scroll';
+import { initSound, play } from '../core/sound';
 import { projects, services, site } from '../site';
 import { initPit, sticker } from './stickers';
 
@@ -199,6 +200,8 @@ export function mountShell() {
     sheet.setAttribute('aria-hidden', String(!open));
     tab.setAttribute('aria-expanded', String(open));
     tab.textContent = open ? 'Close' : 'Book me';
+    // a page turning open, or the book shutting
+    play(open ? 'open' : 'shut');
     lockScroll(open);
     if (open) {
       lastFocus = document.activeElement as HTMLElement | null;
@@ -235,6 +238,8 @@ export function mountShell() {
     list[next].focus();
   });
 
+  // the site's sounds and the button that turns them off
+  initSound();
   const pit = document.querySelector<HTMLElement>('[data-pit]');
   if (pit) initPit(pit);
   mountReview();

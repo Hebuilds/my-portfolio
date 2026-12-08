@@ -1,5 +1,6 @@
 import gsap from 'gsap';
 import { env, esc } from '../core/env';
+import { play } from '../core/sound';
 
 let uid = 0;
 
@@ -94,6 +95,16 @@ export function initPit(pit: HTMLElement) {
     t += dt;
     let energy = 0;
     const shaking = t < jolt.until;
+    // the hardest knock this frame (speed, where, how big): it is the one you hear
+    let hit = 0;
+    let hx = 0;
+    let hr = 0;
+    const knock = (v: number, x: number, r: number) => {
+      if (v <= hit) return;
+      hit = v;
+      hx = x;
+      hr = r;
+    };
     for (const d of discs) {
       if (t < d.wake) continue;
       d.vy += 2400 * dt;
@@ -110,18 +121,22 @@ export function initPit(pit: HTMLElement) {
       d.y += d.vy * dt;
       // walls and floor
       if (d.x < d.r) {
+        knock(Math.abs(d.vx), d.x, d.r);
         d.x = d.r;
         d.vx = Math.abs(d.vx) * 0.45;
       } else if (d.x > W - d.r) {
+        knock(Math.abs(d.vx), d.x, d.r);
         d.x = W - d.r;
         d.vx = -Math.abs(d.vx) * 0.45;
       }
       if (d.y < d.r - roof && d.vy < 0 && dropped) {
         // the top of the footer
+        knock(-d.vy, d.x, d.r);
         d.y = d.r - roof;
         d.vy = -d.vy * 0.4;
       }
       if (d.y > H - d.r) {
+        knock(d.vy, d.x, d.r);
         d.y = H - d.r;
         d.vy = d.vy > 140 ? -d.vy * 0.32 : 0;
         d.vx *= 0.985;
@@ -152,6 +167,7 @@ export function initPit(pit: HTMLElement) {
           b.y += ny * push;
           const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
           if (rel < 0) {
+            knock(-rel, (a.x + b.x) / 2, (a.r + b.r) / 2);
             const imp = -rel * 0.62;
             a.vx -= nx * imp;
             a.vy -= ny * imp;
@@ -165,6 +181,9 @@ export function initPit(pit: HTMLElement) {
       d.va *= 0.985;
       energy += Math.abs(d.vx) + Math.abs(d.vy);
     }
+    // a real hit knocks (one resting on another stays quiet); bigger stickers sound lower,
+    // and the sound sits left or right where it happened
+    if (hit > 220) play('bump', { s: hit / 2200, size: (hr - 45) / 40, pan: ((hx / W) * 2 - 1) * 0.8 });
     draw();
     // everything has come to rest: stop spending frames on it
     rest = energy < 14 * discs.length && t > 1.2 ? rest + dt : 0;
@@ -211,6 +230,7 @@ export function initPit(pit: HTMLElement) {
         const disc = discs[i];
         disc.vy = -520;
         disc.vx += (Math.random() - 0.5) * 420;
+        play('hop', { pan: ((disc.x / W) * 2 - 1) * 0.8 });
         rest = 0;
         start();
       }),
@@ -254,6 +274,7 @@ export function initPit(pit: HTMLElement) {
       jolt.y = -ax * Math.sin(turn) + ay * Math.cos(turn);
       jolt.z = az;
       jolt.until = t + 0.12;
+      play('throw', { s: Math.hypot(ax, ay, az) / 25 });
       rest = 0;
       start();
       if (!felt) {
@@ -268,6 +289,7 @@ export function initPit(pit: HTMLElement) {
         d.vy = -900 - d.k * 700;
         d.vx += (i % 2 ? 1 : -1) * (200 + d.k * 420);
       });
+      play('throw', { s: 0.8 });
       rest = 0;
       start();
     };

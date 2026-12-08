@@ -1,4 +1,5 @@
 import { esc } from '../core/env';
+import { play } from '../core/sound';
 import { budgets, services, site } from '../site';
 
 /**
@@ -140,6 +141,7 @@ export function initRequest() {
       f.classList.toggle('is-missing', !!input?.required && (!input.value.trim() || (input.name === 'contact' && !reachable)));
     });
     if (!missing.length) return b;
+    play('hmm');
     say(`Still needed: ${missing.map((m) => m[0]).join(', ')}.`, 'error');
     missing[0][1]?.focus({ preventScroll: true });
     const block = missing[0][1]?.closest<HTMLElement>('.rfield, fieldset');
@@ -156,7 +158,10 @@ export function initRequest() {
 
   copy.addEventListener('click', () => {
     if (!lastMessage) return;
-    const done = (ok: boolean) => (copy.textContent = ok ? 'Copied' : 'Could not copy');
+    const done = (ok: boolean) => {
+      copy.textContent = ok ? 'Copied' : 'Could not copy';
+      play(ok ? 'copied' : 'hmm');
+    };
     if (navigator.clipboard) navigator.clipboard.writeText(lastMessage).then(() => done(true), () => done(false));
     else done(false);
   });
@@ -195,6 +200,7 @@ export function initRequest() {
       // open first, inside the click, or pop-up blockers stop it
       lastMessage = composeMessage(b);
       const url = whatsappLink(lastMessage);
+      play('sent');
       const win = window.open(url, '_blank');
       if (win) win.opener = null;
       say('WhatsApp is opening with your message written out. Press send there and it reaches me. Did it not open? Use a button below.');
@@ -212,12 +218,14 @@ export function initRequest() {
     mailBtn.disabled = true;
     try {
       const ok = await postEmail(b);
+      play(ok ? 'sent' : 'hmm');
       if (ok) {
         say('Sent. Thank you — I will reply on the contact you gave.');
         form.classList.add('is-sent');
         form.reset();
       } else say('That did not go through. Please send it on WhatsApp instead.', 'error');
     } catch {
+      play('hmm');
       say('No connection to the mail service. Please send it on WhatsApp instead.', 'error');
     } finally {
       mailBtn.disabled = false;

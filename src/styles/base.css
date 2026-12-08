@@ -314,9 +314,91 @@ main {
 }
 .is-loading .fab,
 .is-loading .tab,
-.sheet-open .fab {
+.is-loading .snd,
+.sheet-open .fab,
+.sheet-open .snd {
   opacity: 0;
   pointer-events: none;
+}
+
+/* ---------- Sound on/off: the WhatsApp button's quiet sibling, bottom left ---------- */
+.snd {
+  position: fixed;
+  z-index: 55;
+  left: max(14px, calc(var(--gutter) - 8px));
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 3px solid var(--paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  transition: transform 0.5s var(--ease-back), opacity 0.3s;
+}
+/* three bars, still until a sound plays, then they bounce (no frames spent while quiet) */
+.snd i {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--lime);
+  transform: scaleY(0.45);
+  transition: transform 0.3s var(--ease-out), opacity 0.3s;
+}
+.snd i:nth-child(2) {
+  transform: scaleY(0.85);
+}
+.snd i:nth-child(3) {
+  transform: scaleY(0.6);
+}
+.snd.is-live i {
+  animation: ng-eq 0.32s ease-in-out infinite alternate;
+}
+.snd.is-live i:nth-child(2) {
+  animation-delay: -0.12s;
+  animation-duration: 0.26s;
+}
+.snd.is-live i:nth-child(3) {
+  animation-delay: -0.2s;
+  animation-duration: 0.38s;
+}
+@keyframes ng-eq {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
+}
+.snd.is-off i {
+  transform: scaleY(0.18);
+  opacity: 0.6;
+}
+.snd span {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-8px, -50%);
+  transition: opacity 0.25s, transform 0.4s var(--ease-out);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .snd:hover {
+    transform: scale(1.08) rotate(6deg);
+  }
+  .snd:hover span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
 }
 
 /* ---------- Booking sheet ---------- */
@@ -1096,7 +1178,8 @@ main {
   .rate {
     right: 86px;
     bottom: calc(12px + env(safe-area-inset-bottom, 0px));
-    max-width: calc(100vw - 100px);
+    /* between the sound button (left) and the WhatsApp button (right) */
+    max-width: calc(100vw - 162px);
   }
   .rate__go {
     padding: 10px 0 10px 14px;
@@ -1106,9 +1189,12 @@ main {
   }
   .rate__go b {
     font-size: 18px;
+    /* it may take two lines, to fit between the two corner buttons */
+    white-space: normal;
   }
-  /* keep clear of the WhatsApp button in the corner */
+  /* keep clear of the WhatsApp button and the sound button in the corners */
   .footer__legal {
+    padding-left: 68px;
     padding-right: 84px;
     text-align: left;
   }
@@ -1122,7 +1208,12 @@ main {
   .sheet__scrim,
   .rate,
   .vframe video,
-  .chip span {
+  .chip span,
+  .snd,
+  .snd i {
     transition: none;
+  }
+  .snd.is-live i {
+    animation: none;
   }
 }
