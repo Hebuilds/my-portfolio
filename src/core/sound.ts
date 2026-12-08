@@ -322,10 +322,10 @@ const stats = { startMs: 0, played: [] as string[] };
 const live = () => real?.ctx as AudioContext | undefined;
 
 /**
- * Start the engine in the first quiet moment after the first click, never inside the click:
- * opening the speakers usually takes a browser ~30 ms, but up to ~0.4 s when the computer's
- * audio was asleep, and the page must not stall for that. (Safari has no idle callback; its
- * short timer still counts as part of the click, which Safari needs to allow sound.)
+ * Start the engine once the first click is over and drawn, in the next quiet moment: opening
+ * the speakers usually takes a browser ~30 ms, but up to ~0.4 s when the computer's audio was
+ * asleep, and no click or animation may wait for that. (Safari has no idle callback; its short
+ * timer still counts as part of the click, which Safari needs to allow sound.)
  */
 function boot() {
   if (real || booting || !on) return;
@@ -337,7 +337,9 @@ function boot() {
     pending = null;
     if (p && performance.now() - p.at < 300) play(p.name, p.o);
   };
-  if ((window as { requestIdleCallback?: unknown }).requestIdleCallback) window.requestIdleCallback(go, { timeout: 800 });
+  if ((window as { requestIdleCallback?: unknown }).requestIdleCallback)
+    // after the next frame is painted, then when the page is idle
+    requestAnimationFrame(() => window.setTimeout(() => window.requestIdleCallback(go, { timeout: 800 }), 0));
   else window.setTimeout(go, 30);
 }
 
@@ -439,11 +441,12 @@ export function initSound() {
   }
 
   // the first click, tap or key starts the engine; later ones wake it from a nap
-  const wake = () => {
+  const wake = (e: Event) => {
     const ua = activation();
     if (ua && !ua.isActive) return;
     if (real) start();
-    else boot();
+    // the engine itself is built once the press is over, never between button down and up
+    else if (e.type !== 'pointerdown') boot();
   };
   for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true });
 
