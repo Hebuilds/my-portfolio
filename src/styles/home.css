@@ -397,10 +397,6 @@
   width: calc(var(--badge) * 0.56);
   height: calc(var(--badge) * 0.56);
 }
-/* on phones the badge stays on the hero, so nothing lands here */
-.badge-still .feat__land {
-  display: none;
-}
 .feat {
   max-width: 1180px;
   margin: clamp(4px, 1vw, 16px) auto 0;
