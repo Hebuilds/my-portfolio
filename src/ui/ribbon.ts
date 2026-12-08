@@ -24,12 +24,27 @@ export function initRibbon() {
 
   let x = 0;
   let lastScroll = window.scrollY;
+  // Moving text along a curve is redrawn by the main thread. On a phone that would compete
+  // with the finger's scrolling, so there it rests while the page is moving and runs at
+  // 30 frames a second otherwise.
+  let movedAt = -1e9;
+  if (env.touch) window.addEventListener('scroll', () => (movedAt = performance.now()), { passive: true });
+  let acc = 0;
   const tick = (_t: number, deltaMs: number) => {
     const dt = Math.min(0.05, deltaMs / 1000);
-    // it keeps running on its own, and scrolling pushes it along faster
     const s = window.scrollY;
-    x -= 70 * dt + (s - lastScroll) * 0.35;
-    lastScroll = s;
+    if (env.touch) {
+      lastScroll = s;
+      if (performance.now() - movedAt < 160) return;
+      acc += dt;
+      if (acc < 1 / 30) return;
+      x -= 70 * acc;
+      acc = 0;
+    } else {
+      // it keeps running on its own, and scrolling pushes it along faster
+      x -= 70 * dt + (s - lastScroll) * 0.35;
+      lastScroll = s;
+    }
     if (unit > 0) x = ((x % unit) - unit) % unit;
     tp.setAttribute('startOffset', x.toFixed(1));
   };

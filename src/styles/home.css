@@ -154,11 +154,11 @@
   position: absolute;
   left: 50%;
   top: 50%;
-  width: calc(var(--badge) * 0.082);
+  width: calc(var(--badge) * var(--pw, 0.082));
   height: var(--thick);
-  margin: calc(var(--thick) / -2) 0 0 calc(var(--badge) * -0.041);
+  margin: calc(var(--thick) / -2) 0 0 calc(var(--badge) * var(--pw, 0.082) / -2);
   background: linear-gradient(#55700a, #8cb800 28%, #8cb800 72%, #55700a);
-  transform: rotateZ(calc(var(--i) * 9deg)) translateY(calc(var(--badge) * -0.497)) rotateX(90deg);
+  transform: rotateZ(calc(var(--i) * var(--step, 9deg))) translateY(calc(var(--badge) * -0.497)) rotateX(90deg);
 }
 .badge__edge:nth-child(odd) {
   background: linear-gradient(#4c6408, #7da400 28%, #7da400 72%, #4c6408);
@@ -396,6 +396,10 @@
   flex: none;
   width: calc(var(--badge) * 0.56);
   height: calc(var(--badge) * 0.56);
+}
+/* on phones the badge stays on the hero, so nothing lands here */
+.badge-still .feat__land {
+  display: none;
 }
 .feat {
   max-width: 1180px;

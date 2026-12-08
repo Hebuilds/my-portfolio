@@ -27,8 +27,10 @@ const face = (id: string, disc: string, text: string, core: string, mark: string
  * two printed faces and a rim of short panels standing between them in 3D space, so it
  * spins in true perspective, stays razor sharp at any size, and costs a phone almost nothing.
  *
- * It starts on the edge of the hero and, as you scroll, tumbles down across the desk
- * and comes to rest beside the work.
+ * On a computer it starts on the edge of the hero and, as you scroll, tumbles down across
+ * the desk and comes to rest beside the work. On a phone it stays on the hero's edge and
+ * scrolls with the page like anything else, turning once as you leave the hero: moving a
+ * 3D object down the page from script always trails a finger's native scroll.
  */
 export function initBadge(): { enter: () => void } | null {
   const host = document.querySelector<HTMLElement>('[data-badge]');
@@ -36,7 +38,12 @@ export function initBadge(): { enter: () => void } | null {
   const land = document.querySelector<HTMLElement>('[data-badge-land]');
   if (!host || !hero || !land) return null;
 
-  const PANELS = 40;
+  // phones: fewer, wider rim panels (16 instead of 40) — the same look for far less work
+  const still = env.touch;
+  const PANELS = still ? 16 : 40;
+  host.style.setProperty('--step', `${360 / PANELS}deg`);
+  host.style.setProperty('--pw', String(((Math.PI * 0.994) / PANELS) * 1.06));
+  if (still) document.documentElement.classList.add('badge-still');
   host.innerHTML = `
     <i class="badge__shadow"></i>
     <div class="badge__in"><div class="badge__spin">
@@ -67,6 +74,8 @@ export function initBadge(): { enter: () => void } | null {
     xEnd = pageLeft(land) + land.offsetWidth / 2 - W / 2;
     // it arrives when its landing spot is 42% of the way down the screen
     dist = Math.max(200, yEnd - H * 0.42);
+    // on a phone it only turns while the hero scrolls away
+    if (still) dist = Math.max(200, pageTop(hero) + hero.offsetHeight);
     sway = W * (env.small ? 0.26 : 0.3);
   };
 
@@ -74,6 +83,12 @@ export function initBadge(): { enter: () => void } | null {
   const place = (p: number) => {
     if (p === last) return;
     last = p;
+    if (still) {
+      // one and a half turns, ending face-on with a slight lean; no travel, no tumbling
+      const e = smooth(0, 1, p);
+      spin.style.transform = `rotateZ(${(-8 * e).toFixed(2)}deg) rotateX(${(10 * e).toFixed(2)}deg) rotateY(${(e * 540).toFixed(1)}deg)`;
+      return;
+    }
     const e = smooth(0, 1, p);
     // down the page, weaving from side to side, the weave dying out as it nears home
     const weave = Math.sin(p * Math.PI * 2.6) * sway * (1 - smooth(0.7, 1, p));
@@ -111,7 +126,7 @@ export function initBadge(): { enter: () => void } | null {
       },
       onUpdate: (self) => {
         place(self.progress);
-        if (!landed && self.progress > 0.985 && self.direction > 0) {
+        if (!still && !landed && self.progress > 0.985 && self.direction > 0) {
           landed = true;
           play('land');
         }

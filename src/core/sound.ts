@@ -1,4 +1,11 @@
-import { clamp } from './env';
+import { clamp, env } from './env';
+
+/**
+ * Phone speakers are tiny: almost nothing below ~500 Hz comes out of them, and these sounds
+ * are soft. On a phone every tone is lifted an octave while it sits in that low range, and the
+ * whole mix plays louder (the limiter still keeps a burst from getting harsh).
+ */
+const PHONE = env.touch;
 
 /*
  * The site's sounds. None of them is a file: each is drawn in the browser (Web Audio) from
@@ -93,8 +100,9 @@ function tone(k: Kit, t: number, o: Tone) {
   const a = o.a ?? 0.003;
   const osc = k.ctx.createOscillator();
   osc.type = o.type ?? 'sine';
-  osc.frequency.setValueAtTime(o.f, s);
-  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, s + (o.glide ?? o.d));
+  const lift = PHONE && o.f < 520 ? 2 : 1;
+  osc.frequency.setValueAtTime(o.f * lift, s);
+  if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to * lift, s + (o.glide ?? o.d));
   const g = k.ctx.createGain();
   shape(g.gain, s, o.peak, a, o.d);
   osc.connect(g);
@@ -280,7 +288,7 @@ function build(ctx: BaseAudioContext): Kit {
   comp.attack.value = 0.002;
   comp.release.value = 0.12;
   const master = ctx.createGain();
-  master.gain.value = 0.8;
+  master.gain.value = PHONE ? 2.2 : 0.8;
   comp.connect(master).connect(ctx.destination);
   // the echo is made a moment later, off the click's path; sounds sent to it before then are just dry
   const echo = ctx.createGain();
@@ -358,6 +366,16 @@ function start() {
     const t0 = performance.now();
     real = build(new AudioContext({ latencyHint: 'interactive' }));
     stats.startMs = performance.now() - t0;
+    // iPhone: one silent sample played inside the tap unlocks the speaker for the whole visit
+    try {
+      const c = real.ctx as AudioContext;
+      const src = c.createBufferSource();
+      src.buffer = c.createBuffer(1, 1, c.sampleRate);
+      src.connect(c.destination);
+      src.start(0);
+    } catch {
+      /* nothing to unlock */
+    }
   }
   const ctx = live()!;
   if (ctx.state !== 'running') {
@@ -445,7 +463,9 @@ export function initSound() {
     const ua = activation();
     if (ua && !ua.isActive) return;
     if (real) start();
-    // the engine itself is built once the press is over, never between button down and up
+    // a phone only allows sound when the engine starts inside the tap itself
+    else if (PHONE && e.type !== 'pointerdown') start();
+    // with a mouse, the engine is built once the press is over, never between button down and up
     else if (e.type !== 'pointerdown') boot();
   };
   for (const ev of ['pointerdown', 'pointerup', 'keydown', 'touchend']) window.addEventListener(ev, wake, { capture: true, passive: true });

@@ -33,8 +33,9 @@ export function initDesk() {
   }
 
   if (env.reduced) return;
-  // each paper drifts at its own pace (small distances: enough to feel loose, never jumpy)
-  desk.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
+  // each paper drifts at its own pace (small distances: enough to feel loose, never jumpy).
+  // Not on phones: a paper moved by script trails the finger's native scroll and judders.
+  if (!env.touch) desk.querySelectorAll<HTMLElement>('[data-drift]').forEach((el) => {
     const amount = parseFloat(el.dataset.drift || '0') * (env.small ? 0.45 : 1);
     if (!amount) return;
     gsap.fromTo(
