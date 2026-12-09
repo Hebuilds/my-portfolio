@@ -67,7 +67,7 @@ const sheetHTML = `
   </div>`;
 
 function ctaHTML() {
-  const pic = projects.find((p) => p.id === 'ituze') ?? projects[0];
+  const pic = projects.find((p) => p.id === 'noirly') ?? projects[0];
   return `
   <div class="dip dip--ink"></div>
   <div class="cta__grid">

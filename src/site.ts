@@ -128,6 +128,30 @@ export const projects: Project[] = [
     built: ['Collections and product pages', 'Prices in RWF', 'A cart', 'A virtual fitting room through the camera'],
   },
   {
+    id: 'noirly',
+    title: 'NOIRLY',
+    tags: '3D product site • Concept • Scroll story',
+    year: '2026',
+    blurb:
+      'An eau de parfum nobody has smelled, bottled in a browser: a 3D glass bottle that opens as you scroll, its notes, a screen you wipe clean, and a bench of the things it would smell of.',
+    link: 'https://noirly.vercel.app',
+    ...media('noirly'),
+    story: [
+      'NOIRLY is an eau de parfum that does not exist. I imagined it, modelled it and built it in Kigali, down to the last facet of the glass: heavy glass, a base as thick as your thumb, fifty millilitres of yellow juice.',
+      'As you scroll, the cap lifts off and the bottle turns to show its measurements, then stands in for the I in its own name. The notes come next: black tea up top, geranium at the heart, dry grass that stays.',
+      'A website cannot be smelled, so this one sprays your screen instead and lets you wipe it clean. It ends with six portraits of a bottle that was never made, and a bench of the leaves, stones and woods it would smell of, each one modelled and lit for the page.',
+    ],
+    built: [
+      'A glass bottle modelled in 3D, down to the last facet',
+      'A cap that lifts and a bottle that turns as you scroll',
+      'The notes, told in three lines',
+      'A spray you wipe off your screen',
+      'Six portraits of a bottle that was never made',
+      'A bench of ingredients that rise when you point at them',
+    ],
+    featured: true,
+  },
+  {
     id: 'ituze',
     title: 'Ituze Residence',
     tags: 'Real estate • Scroll story',
@@ -140,7 +164,6 @@ export const projects: Project[] = [
       'Instead of a list of features, the site tells one day on the hill, from first light to a night swim, and draws each scene in as you scroll. A buyer feels the place before reading the details.',
     ],
     built: ['A scroll story from sunrise to night', 'Scenes that build as you scroll', 'One page made to sell one place', 'Designed for the phone first'],
-    featured: true,
   },
   {
     id: 'burger',
@@ -199,7 +222,7 @@ export const services = [
   { id: 'shop', short: 'Online shop', title: 'Online shop', body: 'Catalogue, cart, Mobile Money and card payments, orders you can manage.', examples: ['clothing', 'iyawe'] },
   { id: 'platform', short: 'Web app', title: 'Web app or platform', body: 'Accounts, dashboards, bookings, live data. Built around how you work.', examples: ['auction'] },
   { id: 'portfolio', short: 'Portfolio', title: 'Portfolio', body: 'For artists, studios and professionals whose work should do the talking.', examples: ['noirgrid3d'] },
-  { id: 'landing', short: 'Landing page', title: 'Landing page', body: 'One page, one goal: a launch, a property, an event, a product.', examples: ['ituze'] },
+  { id: 'landing', short: 'Landing page', title: 'Landing page', body: 'One page, one goal: a launch, a property, an event, a product.', examples: ['noirly', 'ituze'] },
   { id: 'interactive', short: '3D site', title: '3D or interactive site', body: 'Scroll stories and 3D, for brands that want to be remembered.', examples: ['burger', 'rwanda'] },
 ];
 

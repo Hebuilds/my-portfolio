@@ -22,6 +22,9 @@ const poster = args.includes('--poster');
 const asked = args.filter((a) => !a.startsWith('--'));
 const ids = asked.length ? asked : readdirSync(DIR).filter((f) => f.endsWith('.mp4')).map((f) => f.slice(0, -4));
 
+/** where a recording's own two stills come from, when one third / two thirds lands on a weak frame */
+const at = { noirly: { c: 0.53 } }; // the bottle standing in for the I of its name
+
 const run = (list) => execFileSync('ffmpeg', ['-loglevel', 'error', '-y', ...list]);
 const seconds = (file) =>
   parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString()) || 9;
@@ -35,8 +38,8 @@ for (const id of ids) {
   const length = seconds(video);
   const frame = (at, width, name) =>
     run(['-ss', (length * at).toFixed(2), '-i', video, '-frames:v', '1', '-vf', `scale=${width}:-2`, '-q:v', '4', path.join(DIR, name)]);
-  frame(0.35, 800, `${id}-b.jpg`);
-  frame(0.7, 800, `${id}-c.jpg`);
+  frame(at[id]?.b ?? 0.35, 800, `${id}-b.jpg`);
+  frame(at[id]?.c ?? 0.7, 800, `${id}-c.jpg`);
   if (poster) {
     frame(0, 1280, `${id}.jpg`);
     frame(0, 480, `${id}-s.jpg`);

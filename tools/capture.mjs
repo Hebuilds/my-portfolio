@@ -46,6 +46,8 @@ const SITES = {
   ituze: { url: 'https://residence-eta.vercel.app', distance: 6000, frames: 180, settle: 30000, poster: 0 },
   burger: { url: 'https://noirgrid-burger.vercel.app', distance: 6000, frames: 180, settle: 20000, poster: 0 },
   noirgrid3d: { url: 'https://noirgrid3d.vercel.app', distance: 5200, frames: 180, settle: 9000, poster: 0 },
+  // hero → the cap lifting → the name → the notes: the bottle carries the whole clip
+  noirly: { url: 'https://noirly.vercel.app', distance: 6900, frames: 360, settle: 10000, poster: 0, dpr: 2, fps: 30, hold: 12, ease: true, virtual: true, jump: true, kbps: 1550 },
   rwanda: { url: 'https://noirgrid-rwanda.vercel.app', distance: 7000, frames: 190, settle: 9000, poster: 0 },
 };
 
