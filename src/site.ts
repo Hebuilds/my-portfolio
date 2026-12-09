@@ -80,6 +80,31 @@ const media = (id: string) => ({
  * To add a project: add it here and in that script, then run the script.
  */
 export const projects: Project[] = [
+  // the newest project leads: first on the home page and on All work
+  {
+    id: 'noirly',
+    title: 'NOIRLY',
+    tags: '3D product site • Concept • Scroll story',
+    year: '2026',
+    blurb:
+      'An eau de parfum nobody has smelled, bottled in a browser: a 3D glass bottle that opens as you scroll, its notes, a screen you wipe clean, and a bench of the things it would smell of.',
+    link: 'https://noirly.vercel.app',
+    ...media('noirly'),
+    story: [
+      'NOIRLY is an eau de parfum that does not exist. I imagined it, modelled it and built it in Kigali, down to the last facet of the glass: heavy glass, a base as thick as your thumb, fifty millilitres of yellow juice.',
+      'As you scroll, the cap lifts off and the bottle turns to show its measurements, then stands in for the I in its own name. The notes come next: black tea up top, geranium at the heart, dry grass that stays.',
+      'A website cannot be smelled, so this one sprays your screen instead and lets you wipe it clean. It ends with six portraits of a bottle that was never made, and a bench of the leaves, stones and woods it would smell of, each one modelled and lit for the page.',
+    ],
+    built: [
+      'A glass bottle modelled in 3D, down to the last facet',
+      'A cap that lifts and a bottle that turns as you scroll',
+      'The notes, told in three lines',
+      'A spray you wipe off your screen',
+      'Six portraits of a bottle that was never made',
+      'A bench of ingredients that rise when you point at them',
+    ],
+    featured: true,
+  },
   {
     id: 'ibg',
     title: 'IBG CBC',
@@ -126,30 +151,6 @@ export const projects: Project[] = [
       'The collections are shown with prices in Rwandan francs and a cart. The fitting room uses the phone’s camera to show a piece on the shopper before they buy it.',
     ],
     built: ['Collections and product pages', 'Prices in RWF', 'A cart', 'A virtual fitting room through the camera'],
-  },
-  {
-    id: 'noirly',
-    title: 'NOIRLY',
-    tags: '3D product site • Concept • Scroll story',
-    year: '2026',
-    blurb:
-      'An eau de parfum nobody has smelled, bottled in a browser: a 3D glass bottle that opens as you scroll, its notes, a screen you wipe clean, and a bench of the things it would smell of.',
-    link: 'https://noirly.vercel.app',
-    ...media('noirly'),
-    story: [
-      'NOIRLY is an eau de parfum that does not exist. I imagined it, modelled it and built it in Kigali, down to the last facet of the glass: heavy glass, a base as thick as your thumb, fifty millilitres of yellow juice.',
-      'As you scroll, the cap lifts off and the bottle turns to show its measurements, then stands in for the I in its own name. The notes come next: black tea up top, geranium at the heart, dry grass that stays.',
-      'A website cannot be smelled, so this one sprays your screen instead and lets you wipe it clean. It ends with six portraits of a bottle that was never made, and a bench of the leaves, stones and woods it would smell of, each one modelled and lit for the page.',
-    ],
-    built: [
-      'A glass bottle modelled in 3D, down to the last facet',
-      'A cap that lifts and a bottle that turns as you scroll',
-      'The notes, told in three lines',
-      'A spray you wipe off your screen',
-      'Six portraits of a bottle that was never made',
-      'A bench of ingredients that rise when you point at them',
-    ],
-    featured: true,
   },
   {
     id: 'ituze',
