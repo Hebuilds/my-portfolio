@@ -11,6 +11,8 @@ const ICON = {
     '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M16 3C8.8 3 3 8.8 3 16c0 2.300.6 4.500 1.700 6.400L3 29l6.800-1.700c1.900 1 4 1.600 6.200 1.600 7.200 0 13-5.800 13-13S23.200 3 16 3zm6.600 16.300c-.3-.2-2-1-2.300-1.100-.3-.1-.5-.2-.7.2-.2.300-.8 1.100-1 1.300-.2.200-.4.200-.7.100-1.600-.8-3-1.900-4-3.600-.3-.5.3-.5.8-1.600.1-.2 0-.4 0-.5-.1-.2-.7-1.800-1-2.400-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.100-.9.400-.3.300-1.200 1.200-1.200 2.900s1.200 3.300 1.400 3.600c.2.200 2.400 3.700 5.900 5.100 2.200.9 3 .9 4.100.8.700-.1 2-.8 2.300-1.600.3-.8.3-1.500.2-1.600-.1-.2-.3-.3-.6-.4z"/></svg>',
   instagram:
     '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill-rule="evenodd" d="M9 3h14a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6V9a6 6 0 0 1 6-6zm0 2.600A3.400 3.400 0 0 0 5.600 9v14A3.400 3.400 0 0 0 9 26.400h14a3.400 3.400 0 0 0 3.400-3.400V9A3.400 3.400 0 0 0 23 5.600H9zm7 3.900a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zm0 2.600a3.900 3.900 0 1 0 0 7.800 3.900 3.900 0 0 0 0-7.800zm7.200-4.800a1.500 1.500 0 1 1 0 3 1.500 1.500 0 0 1 0-3z"/></svg>',
+  linkedin:
+    '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6.5 11.6h4.1V26H6.5zM8.6 5.2a2.4 2.4 0 1 1 0 4.8 2.4 2.4 0 0 1 0-4.8zM13.2 11.6h3.900v2c.6-1.100 2.100-2.300 4.300-2.300 4.600 0 5.500 3 5.500 6.900V26h-4.100v-7c0-1.700 0-3.800-2.300-3.800s-2.700 1.800-2.700 3.700V26h-4.100z"/></svg>',
   tiktok:
     '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21 3c.4 3.300 2.300 5.300 5.500 5.600v4.100c-2 .1-3.800-.5-5.500-1.600v8.400c0 4.400-3.300 7.500-7.500 7.500S6 23.900 6 19.800c0-4.400 3.800-7.800 8.300-7.200v4.300c-1.900-.5-3.900.8-3.900 2.900 0 1.800 1.400 3.100 3.100 3.100 1.900 0 3.200-1.300 3.200-3.400V3H21z"/></svg>',
 };
@@ -103,12 +105,12 @@ function footerHTML() {
     <p class="footer__word d" data-letters="1.2">Noirgrid</p>
   </div>
   <div class="footer__socials">
-    ${site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${s.label === 'TikTok' ? ICON.tiktok : ICON.instagram}</a>`).join('')}
+    ${site.socials.map((s) => `<a href="${esc(s.href)}" target="_blank" rel="noopener" aria-label="${esc(s.label)}">${s.label === 'TikTok' ? ICON.tiktok : s.label === 'LinkedIn' ? ICON.linkedin : ICON.instagram}</a>`).join('')}
     <a data-wa href="#" aria-label="WhatsApp">${ICON.whatsapp}</a>
   </div>
   <button class="shake" type="button" data-shake hidden><i aria-hidden="true"></i>Shake your phone</button>
   <div class="pit" data-pit>${pit}</div>
-  <p class="footer__legal">©2026 Noirgrid · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a> · <a href="/privacy/">Privacy</a></p>`;
+  <p class="footer__legal">©2026 Noirgrid · founded by ${esc(site.founder.name)} · Kigali, Rwanda · <a data-google-review href="#" target="_blank" rel="noopener">Review on Google</a> · <a href="/privacy/">Privacy</a></p>`;
 }
 
 const STAR = '<svg viewBox="0 0 20 20"><path d="M10 1.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L10 14.9l-5.2 2.8 1-5.9L1.5 7.7l5.9-.8z"/></svg>';

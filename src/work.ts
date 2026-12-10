@@ -24,7 +24,9 @@ initScroll();
 
 const tilts = [-1.6, 1.3, -0.9, 1.7, -1.3, 1, -1.5];
 const grid = document.querySelector<HTMLElement>('[data-work]');
-if (grid) {
+// tools/pages.mjs writes the tiles into the page (so search engines and AI tools can read them);
+// they are only built here if that has not happened
+if (grid && !grid.querySelector('.wtile')) {
   grid.innerHTML = projects
     .map((p, i) => {
       const tags = p.tags

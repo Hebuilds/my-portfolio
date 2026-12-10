@@ -32,9 +32,23 @@ export const site = {
     review: 'https://search.google.com/local/writereview?placeid=ChIJ5RPnT5WHUUMRvresYcj00CU',
   },
 
+  /**
+   * The person behind Noirgrid, shown on the home page ("Founded by"), under every project and
+   * in the structured data search engines read. photo: a transparent PNG cut-out in
+   * /public/brand ('' = the N-mark stands in until there is one).
+   */
+  founder: {
+    name: 'Yves Hirwa',
+    role: 'Founder, creative developer and web designer',
+    say: 'I founded Noirgrid in Kigali, Rwanda. I design every page and write every line of code myself, so the person you talk to is the person who builds your website.',
+    linkedin: 'https://www.linkedin.com/in/yves-hirwa-a2b22143b/',
+    photo: '',
+  },
+
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/noirgrid.rw/' },
     { label: 'TikTok', href: 'https://www.tiktok.com/@noirgrid' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/yves-hirwa-a2b22143b/' },
   ],
 };
 
@@ -64,6 +78,8 @@ export interface Project {
   story: string[];
   /** the project's own page: what was made, one short line each */
   built: string[];
+  /** the founder's note under the story: why it was made, in the founder's own words */
+  note?: string;
 }
 
 /** the pages show the light WebP copies (made by tools/webp.mjs); link previews get the JPEG */
@@ -80,7 +96,48 @@ const media = (id: string) => ({
  * To add a project: add it here and in that script, then run the script.
  */
 export const projects: Project[] = [
-  // the newest project leads: first on the home page and on All work
+  {
+    id: 'ibg',
+    title: 'IBG CBC',
+    tags: 'Platform • Live auction • Donations',
+    year: '2026',
+    blurb:
+      'The home of the Intercultural Bridge Group in Kigali: programmes, stories and community, plus an art auction where people bid from their phones and follow the live finale.',
+    link: 'https://ibgcbc.org',
+    ...media('ibg'),
+    story: [
+      'The Intercultural Bridge Group brings people in Kigali together across cultures. Its website had two jobs: tell the group’s story, and help raise money for its work.',
+      'The public side carries the programmes, stories and community. Behind it is an auction room where people bid on artworks from their phones and follow the live finale as it happens.',
+    ],
+    built: ['Programme, story and community pages', 'An art auction you bid in from your phone', 'A live finale that updates as the bids come in', 'Donations', 'Designed for the phone first'],
+    note: 'IBG brings cultures together, so its website had to feel open to everyone: clear on a phone, warm in tone, and simple enough that anyone can place a bid in the auction room.',
+    featured: true,
+  },
+  {
+    id: 'sda',
+    title: 'Sustainable Diaspora Africa',
+    tags: 'Community platform • Network • Events',
+    year: '2026',
+    blurb:
+      'The home of SDA: a network of mentors, coaches and entrepreneurs from Africa and the diaspora, each checked by SDA, found by name, skill or country, with events in Kigali, Paris and London.',
+    link: 'https://sustainablediasporafrica.com',
+    ...media('sda'),
+    story: [
+      'Sustainable Diaspora Africa began in 2021 as people giving back, and has supported more than 300 families since. In 2026 it became a community platform for Africans at home and abroad, in Kigali, Paris and London.',
+      'The site is built around one search box. Type a name, a skill or a country and you find the people behind real work: mentors, coaches and entrepreneurs, each checked by SDA before they appear.',
+      'Around the network sit the things that keep a community moving: Impact Day and the other events, workshops, a photo gallery, programmes, learning and opportunities, and a Pioneer membership for its first thousand members.',
+    ],
+    built: [
+      'A network of checked people you can search by name, skill or country',
+      'Profiles for mentors, coaches and entrepreneurs',
+      'Pioneer membership, sign-up and sign-in',
+      'Events, workshops and a photo gallery',
+      'Programmes, learning, opportunities and partners',
+      'Designed for the phone first',
+    ],
+    note: 'SDA exists so the diaspora can find each other. That is why the first thing on the page is a search box: before anything else, you should be able to find a person.',
+    featured: true,
+  },
   {
     id: 'noirly',
     title: 'NOIRLY',
@@ -103,22 +160,7 @@ export const projects: Project[] = [
       'Six portraits of a bottle that was never made',
       'A bench of ingredients that rise when you point at them',
     ],
-    featured: true,
-  },
-  {
-    id: 'ibg',
-    title: 'IBG CBC',
-    tags: 'Platform • Live auction • Donations',
-    year: '2026',
-    blurb:
-      'The home of the Intercultural Bridge Group in Kigali: programmes, stories and community, plus an art auction where people bid from their phones and follow the live finale.',
-    link: 'https://ibgcbc.org',
-    ...media('ibg'),
-    story: [
-      'The Intercultural Bridge Group brings people in Kigali together across cultures. Its website had two jobs: tell the group’s story, and help raise money for its work.',
-      'The public side carries the programmes, stories and community. Behind it is an auction room where people bid on artworks from their phones and follow the live finale as it happens.',
-    ],
-    built: ['Programme, story and community pages', 'An art auction you bid in from your phone', 'A live finale that updates as the bids come in', 'Donations', 'Designed for the phone first'],
+    note: 'I wanted to see how far a browser can go with a product nobody can touch. Glass, light and a little humour, for a bottle that was never made.',
     featured: true,
   },
   {
@@ -136,7 +178,7 @@ export const projects: Project[] = [
       'The aim was a shop that feels like a gallery. Large pictures, calm space, one warm orange for every action, and the maker always one tap away from the piece.',
     ],
     built: ['The UI design of the whole shop', 'A category grid you browse at a glance', 'A worldwide-shipping story told on a turning globe', 'A three-step commission journey', 'Artist pages that put the maker first', 'Designed for the phone first'],
-    featured: true,
+    note: 'A shop for makers should feel like a gallery, not a warehouse. My job was to give every piece room to breathe and keep its artist one tap away.',
   },
   {
     id: 'clothing',
@@ -151,6 +193,7 @@ export const projects: Project[] = [
       'The collections are shown with prices in Rwandan francs and a cart. The fitting room uses the phone’s camera to show a piece on the shopper before they buy it.',
     ],
     built: ['Collections and product pages', 'Prices in RWF', 'A cart', 'A virtual fitting room through the camera'],
+    note: 'Buying clothes on a phone is a guess. The fitting room was my way of taking some of the guessing out.',
   },
   {
     id: 'ituze',
@@ -165,6 +208,7 @@ export const projects: Project[] = [
       'Instead of a list of features, the site tells one day on the hill, from first light to a night swim, and draws each scene in as you scroll. A buyer feels the place before reading the details.',
     ],
     built: ['A scroll story from sunrise to night', 'Scenes that build as you scroll', 'One page made to sell one place', 'Designed for the phone first'],
+    note: 'People don’t buy a home from a list of features. So instead of a list, I tried to sell a day on the hill.',
   },
   {
     id: 'burger',
@@ -179,6 +223,7 @@ export const projects: Project[] = [
       'The burger is modelled in 3D in Blender. As you scroll it comes apart layer by layer, and each layer gets its own story and numbers.',
     ],
     built: ['A 3D burger modelled in Blender', 'Layers that come apart as you scroll', 'A story and numbers for every layer'],
+    note: 'When the product is the show, the site should be too. Taking the burger apart layer by layer was the most direct way to show what is inside.',
   },
   {
     id: 'noirgrid3d',
@@ -193,6 +238,7 @@ export const projects: Project[] = [
       'A portrait is rebuilt from hundreds of panels. Scroll and the head comes apart, and every part of it is a project.',
     ],
     built: ['A portrait made of hundreds of 3D panels', 'Motion driven by the scroll', 'Every part of the head leads to a project'],
+    note: 'A studio site that is also a playground: every part of the head is a project, so exploring it is the portfolio.',
   },
   {
     id: 'rwanda',
@@ -207,6 +253,7 @@ export const projects: Project[] = [
       'It starts with the first sunrise and moves down into the valley, one painted scene after another.',
     ],
     built: ['Painted scenes', 'A story that moves as you scroll'],
+    note: 'My country, as a gallery of paintings. I wanted someone who has never been here to scroll through it and want to come.',
     // the recording opens on a nearly blank title card: show a painted frame first instead
     image: '/work/rwanda-c.webp',
     share: '/work/rwanda-c.jpg',
@@ -219,9 +266,9 @@ export const projects: Project[] = [
  * `examples` are project ids from the list above (or 'auction', the IBG auction room).
  */
 export const services = [
-  { id: 'business', short: 'Business site', title: 'Business website', body: 'The pages an organisation needs to be found, trusted and contacted.', examples: ['ibg'] },
+  { id: 'business', short: 'Business site', title: 'Business website', body: 'The pages an organisation needs to be found, trusted and contacted.', examples: ['ibg', 'sda'] },
   { id: 'shop', short: 'Online shop', title: 'Online shop', body: 'Catalogue, cart, Mobile Money and card payments, orders you can manage.', examples: ['clothing', 'iyawe'] },
-  { id: 'platform', short: 'Web app', title: 'Web app or platform', body: 'Accounts, dashboards, bookings, live data. Built around how you work.', examples: ['auction'] },
+  { id: 'platform', short: 'Web app', title: 'Web app or platform', body: 'Accounts, dashboards, bookings, live data. Built around how you work.', examples: ['sda', 'auction'] },
   { id: 'portfolio', short: 'Portfolio', title: 'Portfolio', body: 'For artists, studios and professionals whose work should do the talking.', examples: ['noirgrid3d'] },
   { id: 'landing', short: 'Landing page', title: 'Landing page', body: 'One page, one goal: a launch, a property, an event, a product.', examples: ['noirly', 'ituze'] },
   { id: 'interactive', short: '3D site', title: '3D or interactive site', body: 'Scroll stories and 3D, for brands that want to be remembered.', examples: ['burger', 'rwanda'] },

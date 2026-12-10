@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#A6D800" />
     <meta name="color-scheme" content="light" />
-    <title>Noirgrid — creative web designer in Kigali</title>
-    <meta name="description" content="Noirgrid designs and builds websites, online shops and web platforms in Kigali. See the work, then book your website in two minutes." />
-    <meta property="og:title" content="Noirgrid — creative web designer in Kigali" />
+    <title>Noirgrid — creative web designer in Kigali, Rwanda</title>
+    <meta name="description" content="Noirgrid is a web design studio in Kigali, Rwanda, founded by Yves Hirwa: websites, online shops and web platforms, designed and built. See the work, then book yours." />
+    <meta property="og:title" content="Noirgrid — creative web designer in Kigali, Rwanda" />
     <meta property="og:description" content="Websites, online shops and web platforms. See the work, then book yours." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://noirgrid.dev/" />
@@ -19,7 +19,7 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Noirgrid: I'm your creative web designer" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Noirgrid — creative web designer in Kigali" />
+    <meta name="twitter:title" content="Noirgrid — creative web designer in Kigali, Rwanda" />
     <meta name="twitter:description" content="Websites, online shops and web platforms. See the work, then book yours." />
     <meta name="twitter:image" content="https://noirgrid.dev/brand/og.jpg" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
@@ -44,14 +44,15 @@
         "@id": "https://noirgrid.dev/#business",
         "name": "Noirgrid",
         "alternateName": "Noir Grid",
-        "description": "Independent web studio in Kigali: websites, online shops and web platforms, designed, built and launched.",
+        "description": "Independent web design studio in Kigali, Rwanda, founded by Yves Hirwa: websites, online shops and web platforms, designed, built and launched.",
         "url": "https://noirgrid.dev/",
         "logo": "https://noirgrid.dev/brand/03_noirgrid_light_N_mark.png",
         "image": "https://noirgrid.dev/brand/og.jpg",
         "knowsAbout": ["Web design", "Web development", "Online shops", "Web applications", "3D websites"],
         "telephone": "+250789901219",
         "address": { "@type": "PostalAddress", "addressLocality": "Kigali", "addressCountry": "RW" },
-        "areaServed": { "@type": "City", "name": "Kigali" },
+        "areaServed": [{ "@type": "Country", "name": "Rwanda" }, { "@type": "City", "name": "Kigali" }],
+        "founder": { "@id": "https://noirgrid.dev/#founder" },
         "openingHoursSpecification": {
           "@type": "OpeningHoursSpecification",
           "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
@@ -61,11 +62,27 @@
         "sameAs": ["https://www.instagram.com/noirgrid.rw/", "https://www.tiktok.com/@noirgrid"]
       }
     </script>
+    <!-- The person behind the studio (src/site.ts → founder) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": "https://noirgrid.dev/#founder",
+        "name": "Yves Hirwa",
+        "jobTitle": "Founder, creative developer and web designer",
+        "worksFor": { "@id": "https://noirgrid.dev/#business" },
+        "address": { "@type": "PostalAddress", "addressLocality": "Kigali", "addressCountry": "RW" },
+        "knowsAbout": ["Web design", "Web development", "3D websites", "UI design"],
+        "url": "https://noirgrid.dev/#founder",
+        "sameAs": ["https://www.linkedin.com/in/yves-hirwa-a2b22143b/"]
+      }
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <link rel="author" href="/humans.txt" />
     <link rel="preload" href="/fonts/BarlowCondensed-900.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />
     <script>
@@ -119,7 +136,7 @@
 
       <!-- 01 Hero -->
       <section class="hero band band--lime on-lime" id="top">
-        <p class="hero__tag eyebrow">Websites designed<br />&amp; built in Kigali</p>
+        <p class="hero__tag eyebrow">Websites designed<br />&amp; built in Kigali, Rwanda</p>
         <div class="hero__inner">
           <p class="hero__line d">
             <span>I'm your</span>
@@ -182,6 +199,19 @@
             </figure>
           </div>
         </div>
+
+        <!-- generated:founder (written by tools/pages.mjs from src/site.ts → founder) -->
+        <div class="founder" id="founder">
+          <figure class="founder__pic"><img class="founder__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" loading="lazy" decoding="async" /></figure>
+          <div class="founder__text">
+            <p class="eyebrow">Founded by</p>
+            <h2 class="founder__name d" data-letters>Yves Hirwa</h2>
+            <p class="founder__role">Founder, creative developer and web designer · Kigali, Rwanda</p>
+            <p class="founder__say">I founded Noirgrid in Kigali, Rwanda. I design every page and write every line of code myself, so the person you talk to is the person who builds your website.</p>
+            <a class="btn btn--line founder__link" href="https://www.linkedin.com/in/yves-hirwa-a2b22143b/" target="_blank" rel="noopener me">LinkedIn <i aria-hidden="true">↗</i></a>
+          </div>
+        </div>
+        <!-- /generated:founder -->
       </section>
 
       <!-- a strip of tape waving across, with what I do running along it -->
@@ -190,7 +220,7 @@
           <path class="ribbon__shade" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" />
           <path class="ribbon__band" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" />
           <path id="ribbon-wave" d="M-80,150 C 220,40 480,250 800,140 S 1380,30 1680,140" fill="none" />
-          <text class="ribbon__text" dy="16"><textPath href="#ribbon-wave" startOffset="0">CREATIVE DESIGNER • WEB DESIGNER • WEB DEVELOPER • KIGALI • </textPath></text>
+          <text class="ribbon__text" dy="16"><textPath href="#ribbon-wave" startOffset="0">CREATIVE DESIGNER • WEB DESIGNER • WEB DEVELOPER • KIGALI, RWANDA • </textPath></text>
         </svg>
       </div>
 
@@ -200,9 +230,29 @@
         <header class="feat__head">
           <p class="eyebrow">Meet the work</p>
           <span class="feat__land" data-badge-land aria-hidden="true"></span>
-          <p class="eyebrow">Three of eight</p>
+          <p class="eyebrow">Three of nine</p>
         </header>
-        <div class="feat" data-featured tabindex="0" aria-label="Featured projects"></div>
+        <div class="feat" data-featured tabindex="0" aria-label="Featured projects">
+          <!-- generated:featured (written by tools/pages.mjs; src/ui/featured.ts replaces it with the carousel) -->
+          <ol class="feat__plain">
+            <li>
+              <a href="/work/ibg/"><img src="/work/ibg-s.webp" alt="" width="480" height="310" loading="lazy" decoding="async" /><h3 class="d">IBG CBC</h3></a>
+              <p>Platform · Live auction · Donations</p>
+              <p>The home of the Intercultural Bridge Group in Kigali: programmes, stories and community, plus an art auction where people bid from their phones and follow the live finale.</p>
+            </li>
+            <li>
+              <a href="/work/sda/"><img src="/work/sda-s.webp" alt="" width="480" height="310" loading="lazy" decoding="async" /><h3 class="d">Sustainable Diaspora Africa</h3></a>
+              <p>Community platform · Network · Events</p>
+              <p>The home of SDA: a network of mentors, coaches and entrepreneurs from Africa and the diaspora, each checked by SDA, found by name, skill or country, with events in Kigali, Paris and London.</p>
+            </li>
+            <li>
+              <a href="/work/noirly/"><img src="/work/noirly-s.webp" alt="" width="480" height="310" loading="lazy" decoding="async" /><h3 class="d">NOIRLY</h3></a>
+              <p>3D product site · Concept · Scroll story</p>
+              <p>An eau de parfum nobody has smelled, bottled in a browser: a 3D glass bottle that opens as you scroll, its notes, a screen you wipe clean, and a bench of the things it would smell of.</p>
+            </li>
+          </ol>
+          <!-- /generated:featured -->
+        </div>
         <a class="allwork d" href="/work/"><span data-letters>View all work</span><i aria-hidden="true">→</i></a>
       </section>
 

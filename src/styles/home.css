@@ -759,6 +759,92 @@
   padding: calc(var(--gw) * 0.4) var(--gutter);
 }
 
+/* ---------- The founder, at the end of the desk ---------- */
+.founder {
+  max-width: 1180px;
+  margin: clamp(90px, 12vw, 170px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(28px, 5vw, 80px);
+  align-items: center;
+}
+.founder__pic {
+  position: relative;
+  justify-self: center;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--paper);
+  rotate: -3deg;
+}
+.founder__mark {
+  width: 50%;
+  height: auto;
+}
+/* a cut-out portrait stands in a lime circle, the head rising out of the top */
+.founder__pic.has-photo {
+  background: var(--lime);
+}
+.founder__photo {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 96%;
+  height: auto;
+  translate: -50% 0;
+  clip-path: inset(-60% 0 0 0 round 0 0 999px 999px);
+}
+.founder__text .eyebrow {
+  margin-bottom: 14px;
+  color: var(--lime);
+}
+.founder__name {
+  font-size: clamp(64px, 11vw, 168px);
+  color: var(--paper);
+}
+.founder__role {
+  margin-top: 18px;
+  color: var(--lime);
+  font-weight: 500;
+  font-size: clamp(14px, 1.15vw, 16px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.founder__say {
+  max-width: 32em;
+  margin-top: 16px;
+  color: rgba(244, 245, 241, 0.86);
+  font-size: clamp(17px, 1.5vw, 21px);
+  line-height: 1.45;
+}
+.founder__link {
+  margin-top: 28px;
+  color: var(--paper);
+}
+
+/* the featured work as plain links, in the page for readers that run no script;
+   the carousel replaces it as soon as the page starts */
+.feat__plain {
+  display: grid;
+  gap: 28px;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  list-style: none;
+}
+.feat__plain img {
+  width: 160px;
+  height: auto;
+  border-radius: 18px;
+}
+.feat__plain h3 {
+  margin: 12px 0 6px;
+  font-size: clamp(34px, 5vw, 60px);
+}
+
 /* ---------- Small screens ---------- */
 @media (max-width: 860px) {
   .desk__board {
@@ -784,6 +870,13 @@
     width: 72%;
     justify-self: end;
     margin: -34px 2% 0 0;
+  }
+  .founder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .founder__pic {
+    justify-self: start;
+    width: min(62%, 300px);
   }
 }
 @media (max-width: 760px) {

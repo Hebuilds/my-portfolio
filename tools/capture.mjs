@@ -40,6 +40,8 @@ const FPS = 20;
  */
 const SITES = {
   ibg: { url: 'https://ibgcbc.org', distance: 5200, frames: 170, settle: 5000, poster: 0 },
+  // search hero → categories → how it works → the network → partners → Impact Day → events; lazy pictures load up front
+  sda: { url: 'https://sustainablediasporafrica.com/', distance: 4400, frames: 360, settle: 8000, poster: 0, dpr: 2, fps: 30, hold: 14, ease: true, virtual: true, jump: true, kbps: 1550, before: "document.querySelectorAll('img[loading=lazy]').forEach((i) => { i.loading = 'eager'; })" },
   auction: { url: 'https://ibgcbc.org/auction', distance: 3600, frames: 150, settle: 6000, poster: 0 },
   iyawe: { url: 'https://www.iyawe.art/en', distance: 7750, frames: 360, settle: 10000, poster: 0, dpr: 2, fps: 30, hold: 12, ease: true, virtual: true, jump: true, kbps: 1550 },
   clothing: { url: 'https://edisonfashion.igbb.workers.dev', distance: 4200, frames: 170, settle: 5000, startY: 260, poster: 0 },

@@ -4,8 +4,14 @@
  *   work/<id>/index.html   a page for every project
  *   privacy/index.html     the privacy note
  *   404.html               what a wrong address shows
- *   index.html             the questions (and client words) block, between the generated:faq markers
+ *   index.html             the questions (and client words), the founder and a plain list of the
+ *                          featured work, each between its generated: markers
+ *   work/index.html        every project as a tile, between the generated:work markers
  *   public/sitemap.xml     every page Google should know about
+ *   public/humans.txt      who made this site
+ *
+ * The lists are written into the HTML (and not only built by the page's script) because AI
+ * tools and many search crawlers read a page without running its JavaScript.
  *
  *   node tools/pages.mjs   (also runs by itself before `npm run dev` and `npm run build`)
  *
@@ -37,6 +43,7 @@ const loader = workPage.match(/ {4}<!-- Loader[\s\S]*?\n {4}<\/div>\n/)?.[0];
 if (!style || !loader) throw new Error('tools/pages.mjs: could not find the loader in work/index.html');
 
 const business = { '@type': 'ProfessionalService', '@id': `${URL}/#business`, name: site.name };
+const founder = { '@type': 'Person', '@id': `${URL}/#founder`, name: site.founder.name };
 
 function head({ title, description, url, image = `${URL}/brand/og.jpg`, imageAlt = "Noirgrid: I'm your creative web designer", index = true, jsonld = [] }) {
   const lines = [
@@ -60,6 +67,7 @@ function head({ title, description, url, image = `${URL}/brand/og.jpg`, imageAlt
     '<link rel="icon" href="/brand/icon-192.png" type="image/png" sizes="192x192" />',
     '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />',
     '<link rel="manifest" href="/site.webmanifest" />',
+    '<link rel="author" href="/humans.txt" />',
     '<link rel="preload" href="/fonts/BarlowCondensed-900.woff2" as="font" type="font/woff2" crossorigin />',
     '<link rel="preload" href="/fonts/SpaceGrotesk-500.woff2" as="font" type="font/woff2" crossorigin />',
   ];
@@ -146,6 +154,7 @@ function projectPage(p, i) {
         dateCreated: p.year,
         keywords: tagsOf(p).join(', '),
         creator: business,
+        author: founder,
       },
     ],
   });
@@ -173,7 +182,7 @@ ${homeLink}
         <div class="pbody__grid">
           <div class="pbody__story">
             <h2 class="eyebrow">The project</h2>
-${p.story.map((t) => `            <p>${esc(t)}</p>`).join('\n')}
+${p.story.map((t) => `            <p>${esc(t)}</p>`).join('\n')}${noteOf(p)}
           </div>
           <div class="pbody__built">
             <h2 class="eyebrow">What I built</h2>
@@ -194,6 +203,16 @@ ${p.built.map((b) => `              <li>${esc(b)}</li>`).join('\n')}
       </section>
 `;
   return page(top, main);
+}
+
+/** the founder's note under a project's story */
+function noteOf(p) {
+  if (!p.note) return '';
+  return `
+            <figure class="pnote">
+              <blockquote class="pnote__say">${esc(p.note)}</blockquote>
+              <figcaption class="pnote__by"><b>${esc(site.founder.name)}</b><span>Founder of Noirgrid</span></figcaption>
+            </figure>`;
 }
 
 /* ---------- privacy ---------- */
@@ -301,6 +320,90 @@ ${faq
 `;
 }
 
+/* ---------- the founder, on the home page ---------- */
+
+function founderBlock() {
+  const f = site.founder;
+  const pic = f.photo
+    ? `<img class="founder__photo" src="${esc(f.photo)}" alt="${esc(f.name)}, founder of Noirgrid" width="900" height="1100" loading="lazy" decoding="async" />`
+    : '<img class="founder__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" loading="lazy" decoding="async" />';
+  return `        <div class="founder" id="founder">
+          <figure class="founder__pic${f.photo ? ' has-photo' : ''}">${pic}</figure>
+          <div class="founder__text">
+            <p class="eyebrow">Founded by</p>
+            <h2 class="founder__name d" data-letters>${esc(f.name)}</h2>
+            <p class="founder__role">${esc(f.role)} · Kigali, Rwanda</p>
+            <p class="founder__say">${esc(f.say)}</p>
+            <a class="btn btn--line founder__link" href="${esc(f.linkedin)}" target="_blank" rel="noopener me">LinkedIn <i aria-hidden="true">↗</i></a>
+          </div>
+        </div>
+`;
+}
+
+/* ---------- featured work, as plain links (the carousel script replaces this) ---------- */
+
+function featuredBlock() {
+  return `          <ol class="feat__plain">
+${projects
+  .filter((p) => p.featured)
+  .slice(0, 3)
+  .map(
+    (p) => `            <li>
+              <a href="/work/${p.id}/"><img src="${esc(p.thumb)}" alt="" width="480" height="310" loading="lazy" decoding="async" /><h3 class="d">${esc(p.title)}</h3></a>
+              <p>${esc(p.tags.split('•').map((t) => t.trim()).join(' · '))}</p>
+              <p>${esc(p.blurb)}</p>
+            </li>`,
+  )
+  .join('\n')}
+          </ol>
+`;
+}
+
+/* ---------- every project, on the All work page ---------- */
+
+function workBlock() {
+  const tilts = [-1.6, 1.3, -0.9, 1.7, -1.3, 1, -1.5];
+  return projects
+    .map((p, i) => {
+      const tags = tagsOf(p)
+        .map((t) => `<span>${esc(t)}</span>`)
+        .join('');
+      const go = p.link
+        ? `<a class="btn btn--lime wtile__go" href="${esc(p.link)}" target="_blank" rel="noopener">Visit site <i aria-hidden="true">↗</i></a>`
+        : '<p class="wtile__quiet hand">no public link for this one</p>';
+      return `          <article class="wtile">
+            <div class="wtile__media" style="--r:${tilts[i % tilts.length]}deg">
+              <span class="wtile__no d" aria-hidden="true">${i + 1}</span>
+              <div class="vframe" data-video>
+                <img src="${esc(p.image)}" alt="${esc(p.title)}: a recording of the site" width="1280" height="826" loading="lazy" decoding="async" />
+                <video muted loop playsinline preload="none" data-src="${esc(p.video)}" aria-hidden="true" tabindex="-1"></video>
+                <button class="vframe__play" type="button" data-play hidden>Play</button>
+              </div>
+            </div>
+            <div class="wtile__body">
+              <h2 class="wtile__title d"><a href="/work/${esc(p.id)}/">${esc(p.title)}</a></h2>
+              <p class="wtile__tags">${tags}</p>
+              <p class="wtile__blurb">${esc(p.blurb)}</p>
+              <div class="wtile__btns">
+                <a class="btn btn--line wtile__more" href="/work/${esc(p.id)}/">The story <i aria-hidden="true">→</i></a>
+                ${go}
+              </div>
+            </div>
+          </article>`;
+    })
+    .join('\n');
+}
+
+/** puts text between <!-- generated:name … --> and <!-- /generated:name --> in a page */
+function fill(file, name, text) {
+  const html = read(file);
+  const start = html.indexOf(`<!-- generated:${name}`);
+  const end = html.indexOf(`<!-- /generated:${name} -->`);
+  if (start < 0 || end < start) throw new Error(`tools/pages.mjs: the generated:${name} markers are missing from ${file}`);
+  const indent = html.slice(html.lastIndexOf('\n', end) + 1, end);
+  write(file, html.slice(0, html.indexOf('\n', start) + 1) + text + indent + html.slice(end));
+}
+
 /* ---------- write it all ---------- */
 
 // a project taken out of src/site.ts loses its page too (only folders this script made are touched)
@@ -320,6 +423,25 @@ const end = home.indexOf(endMark);
 if (start < 0 || end < start) throw new Error('tools/pages.mjs: the generated:faq markers are missing from index.html');
 const open = home.slice(start, home.indexOf('\n', start) + 1);
 write('index.html', home.slice(0, start) + open + faqBlock() + home.slice(end));
+
+fill('index.html', 'founder', founderBlock());
+fill('index.html', 'featured', featuredBlock());
+fill('work/index.html', 'work', workBlock() + '\n');
+write('work/index.html', read('work/index.html').replace(/(<p class="whero__sub hand" data-count>)[^<]*(<\/p>)/, `$1${projects.length} projects, each one live$2`));
+
+write(
+  'public/humans.txt',
+  `/* TEAM */
+Founder, design and code: ${site.founder.name}
+Studio: ${site.name}
+Site: ${URL}
+LinkedIn: ${site.founder.linkedin}
+From: Kigali, Rwanda
+
+/* SITE */
+Made by hand, from one desk in Kigali.
+`,
+);
 
 const urls = ['/', '/work/', ...projects.map((p) => `/work/${p.id}/`), '/privacy/'];
 write(
