@@ -769,7 +769,7 @@
   align-items: center;
 }
 .founder__pic {
-  --pd: clamp(260px, 32vw, 420px);
+  --pd: clamp(190px, 21vw, 290px);
   position: relative;
   justify-self: center;
   width: var(--pd);
@@ -883,9 +883,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .founder__pic {
-    --pd: min(62vw, 300px);
+    --pd: min(44vw, 200px);
     justify-self: start;
-    margin-top: 26%;
+    margin-top: 90px;
   }
 }
 @media (max-width: 760px) {
