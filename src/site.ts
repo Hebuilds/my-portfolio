@@ -34,15 +34,15 @@ export const site = {
 
   /**
    * The person behind Noirgrid, shown on the home page ("Founded by"), under every project and
-   * in the structured data search engines read. photo: a transparent PNG cut-out in
-   * /public/brand ('' = the N-mark stands in until there is one).
+   * in the structured data search engines read. photo: a transparent cut-out in /public/brand,
+   * about 880 × 768 ('' = the N-mark stands in).
    */
   founder: {
     name: 'Yves Hirwa',
     role: 'Founder, creative developer and web designer',
     say: 'I founded Noirgrid in Kigali, Rwanda. I design every page and write every line of code myself, so the person you talk to is the person who builds your website.',
     linkedin: 'https://www.linkedin.com/in/yves-hirwa-a2b22143b/',
-    photo: '',
+    photo: '/brand/yves-hirwa.webp',
   },
 
   socials: [

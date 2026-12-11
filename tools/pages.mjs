@@ -325,7 +325,7 @@ ${faq
 function founderBlock() {
   const f = site.founder;
   const pic = f.photo
-    ? `<img class="founder__photo" src="${esc(f.photo)}" alt="${esc(f.name)}, founder of Noirgrid" width="900" height="1100" loading="lazy" decoding="async" />`
+    ? `<span class="founder__cut"><img class="founder__photo" src="${esc(f.photo)}" alt="${esc(f.name)}, founder of Noirgrid" width="880" height="768" loading="lazy" decoding="async" /></span>`
     : '<img class="founder__mark" src="/brand/n-mark.svg" alt="" width="100" height="100" loading="lazy" decoding="async" />';
   return `        <div class="founder" id="founder">
           <figure class="founder__pic${f.photo ? ' has-photo' : ''}">${pic}</figure>

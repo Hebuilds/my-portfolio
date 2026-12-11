@@ -769,10 +769,10 @@
   align-items: center;
 }
 .founder__pic {
+  --pd: clamp(260px, 32vw, 420px);
   position: relative;
   justify-self: center;
-  width: 100%;
-  max-width: 420px;
+  width: var(--pd);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -784,18 +784,26 @@
   width: 50%;
   height: auto;
 }
-/* a cut-out portrait stands in a lime circle, the head rising out of the top */
+/* a cut-out portrait stands in a lime circle: the shoulders end at the circle's edge,
+   the head rises out of the top */
 .founder__pic.has-photo {
   background: var(--lime);
+  rotate: -2deg;
+}
+.founder__cut {
+  position: absolute;
+  inset: -42% 0 0;
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--pd) / 2) calc(var(--pd) / 2);
 }
 .founder__photo {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 96%;
+  width: 136%;
+  max-width: none;
   height: auto;
   translate: -50% 0;
-  clip-path: inset(-60% 0 0 0 round 0 0 999px 999px);
 }
 .founder__text .eyebrow {
   margin-bottom: 14px;
@@ -875,8 +883,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .founder__pic {
+    --pd: min(62vw, 300px);
     justify-self: start;
-    width: min(62%, 300px);
+    margin-top: 26%;
   }
 }
 @media (max-width: 760px) {
